@@ -1,0 +1,39 @@
+:root {
+  --navy: #142B35;
+  --green: #315B48;
+  --ivory: #F3EFE5;
+  --gold: #BD9A60;
+  --white: #FFFFFF;
+  --ink: #20292C;
+  --muted: #697477;
+  --border: #E1E4DF;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--ivory);
+}
+* { box-sizing: border-box; }
+body { margin: 0; line-height: 1.65; }
+a { color: inherit; }
+.site-header {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 1.5rem; padding: 1.25rem 6vw; background: var(--white);
+  border-bottom: 1px solid var(--border);
+}
+.brand { color: var(--navy); font-weight: 800; text-decoration: none; letter-spacing: .04em; }
+.brand span { display: block; font-size: .72rem; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+nav a { text-decoration: none; color: var(--navy); font-size: .94rem; }
+nav a:hover { color: var(--green); }
+.hero { padding: clamp(4rem, 10vw, 8rem) 8vw; background: var(--navy); color: var(--white); }
+.hero h1, .page h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; line-height: 1.12; font-size: clamp(2.6rem, 6vw, 5rem); }
+.hero h1 em { color: #D7BD91; }
+.hero p { max-width: 42rem; }
+.eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .76rem; font-weight: 700; color: var(--gold); }
+.button { display: inline-block; margin-top: 1rem; padding: .8rem 1.2rem; background: var(--gold); color: var(--navy); text-decoration: none; font-weight: 700; border-radius: 3px; }
+.intro, .page { padding: 4rem 8vw; max-width: 70rem; }
+.intro h2 { font-family: Georgia, "Times New Roman", serif; font-size: 2.4rem; color: var(--navy); }
+footer { padding: 1.5rem 8vw; background: var(--navy); color: var(--white); font-size: .9rem; }
+@media (max-width: 700px) {
+  .site-header { align-items: flex-start; flex-direction: column; }
+  nav { gap: .8rem; }
+}

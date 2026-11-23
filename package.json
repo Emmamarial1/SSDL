@@ -1,0 +1,22 @@
+{
+  "name": "south-sudan-digital-library",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Independent digital library and knowledge preservation platform",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}
