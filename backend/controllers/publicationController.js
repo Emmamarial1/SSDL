@@ -1,10 +1,15 @@
 const db = require('../config/db');
 
-// Get all APPROVED publications (for the public library)
+// Get all APPROVED publications
 const getPublications = async (req, res) => {
     try {
+        // We join with the files table to get the PDF path
         const result = await db.query(
-            "SELECT id, title, description, status, created_at FROM publications WHERE status = 'approved' ORDER BY created_at DESC"
+            `SELECT p.id, p.title, p.description, p.status, p.created_at, f.file_path 
+             FROM publications p 
+             LEFT JOIN files f ON p.id = f.publication_id 
+             WHERE p.status = 'approved' 
+             ORDER BY p.created_at DESC`
         );
         res.json(result.rows);
     } catch (err) {
@@ -13,19 +18,32 @@ const getPublications = async (req, res) => {
     }
 };
 
-// Create a new publication (Contributor submission)
+// Create a new publication WITH a PDF file
 const createPublication = async (req, res) => {
     try {
         const { title, description, contributor_id } = req.body;
         
-        // For now, we default the status to 'approved' so we can see it immediately.
-        // Later, we will change this to 'pending' for the admin moderation workflow.
-        const result = await db.query(
-            "INSERT INTO publications (title, description, contributor_id, status) VALUES ($1, $2, $3, 'approved') RETURNING *",
-            [title, description, contributor_id || 1] // Defaulting to user ID 1 for testing
+        // 1. Check if file was uploaded by multer
+        if (!req.file) {
+            return res.status(400).json({ message: 'A PDF file is required.' });
+        }
+
+        const filePath = req.file.filename;
+
+        // 2. Insert the publication
+        const pubResult = await db.query(
+            "INSERT INTO publications (title, description, contributor_id, status) VALUES ($1, $2, $3, 'approved') RETURNING id",
+            [title, description, contributor_id || 1]
+        );
+        const publicationId = pubResult.rows[0].id;
+
+        // 3. Insert the file record linked to the publication
+        await db.query(
+            "INSERT INTO files (publication_id, file_path, file_size, mime_type) VALUES ($1, $2, $3, $4)",
+            [publicationId, filePath, req.file.size, req.file.mimetype]
         );
         
-        res.status(201).json({ message: 'Publication created successfully', publication: result.rows[0] });
+        res.status(201).json({ message: 'Publication and PDF uploaded successfully!' });
     } catch (err) {
         console.error(err);
         res.status(500).json({ message: 'Server error creating publication' });

@@ -22,7 +22,8 @@
     <div class="form-container">
         <h2 style="font-family: Georgia, serif; color: var(--navy); margin-bottom: 1.5rem;">Add a Publication</h2>
         
-        <form id="uploadForm">
+        <!-- Notice the enctype="multipart/form-data" here. This is required for file uploads! -->
+        <form id="uploadForm" enctype="multipart/form-data">
             <div class="form-group">
                 <label for="title">Book Title</label>
                 <input type="text" id="title" required placeholder="e.g. The History of Juba">
@@ -31,6 +32,13 @@
                 <label for="description">Short Description</label>
                 <textarea id="description" rows="4" required placeholder="What is this book about?"></textarea>
             </div>
+            
+            <!-- New File Upload Input -->
+            <div class="form-group">
+                <label for="pdf">Upload PDF Book</label>
+                <input type="file" id="pdf" accept=".pdf" required style="padding: 0.5rem; background: var(--ivory);">
+            </div>
+
             <button type="submit" class="btn-submit">Submit Publication</button>
         </form>
         <p id="statusMessage" style="margin-top: 1rem; font-weight: bold; display: none;"></p>
@@ -42,17 +50,28 @@
             const status = document.getElementById('statusMessage');
             status.style.display = 'block';
             status.style.color = 'var(--navy)';
-            status.textContent = 'Submitting...';
+            status.textContent = 'Uploading PDF and saving data...';
 
-            const title = document.getElementById('title').value;
-            const description = document.getElementById('description').value;
+            // Use FormData to package text and files together
+            const formData = new FormData();
+            formData.append('title', document.getElementById('title').value);
+            formData.append('description', document.getElementById('description').value);
+            
+            // Get the file from the file input
+            const pdfFile = document.getElementById('pdf').files[0];
+            if (pdfFile) {
+                formData.append('pdf', pdfFile);
+            }
 
             try {
                 const response = await fetch('/api/publications', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ title, description })
+                    // IMPORTANT: Do NOT set 'Content-Type': 'application/json' here. 
+                    // The browser automatically sets the correct multipart boundary.
+                    body: formData 
                 });
+
+                const data = await response.json();
 
                 if (response.ok) {
                     status.style.color = 'green';
@@ -60,11 +79,12 @@
                     setTimeout(() => window.location.href = '../library.html', 1500);
                 } else {
                     status.style.color = 'red';
-                    status.textContent = 'Failed to add publication.';
+                    status.textContent = data.message || 'Failed to add publication.';
                 }
             } catch (err) {
+                console.error(err);
                 status.style.color = 'red';
-                status.textContent = 'Server error.';
+                status.textContent = 'Server error. Please check the console.';
             }
         });
     </script>
