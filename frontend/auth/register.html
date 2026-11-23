@@ -1,5 +1,47 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Register | SSDL</title><link rel="stylesheet" href="../assets/css/style.css"></head>
-<body><main class="page"><p class="eyebrow">SSDL development scaffold</p><h1>Register</h1><p>This page is a placeholder. Implement it during its assigned development phase.</p><a href="../index.html">Return to homepage</a></main></body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | South Sudan Digital Library</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .auth-container { max-width: 400px; margin: 5rem auto; padding: 2rem; background: var(--white); border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .auth-container h2 { margin-bottom: 1.5rem; text-align: center; color: var(--navy); }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--navy); }
+        .form-group input { width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; }
+        .btn-submit { width: 100%; padding: 0.75rem; background: var(--green); color: var(--white); border: none; border-radius: 4px; font-weight: bold; cursor: pointer; margin-top: 1rem; }
+        .btn-submit:hover { background: var(--navy); }
+        .error-msg { color: red; font-size: 0.9rem; margin-top: 1rem; text-align: center; display: none; }
+        .success-msg { color: green; font-size: 0.9rem; margin-top: 1rem; text-align: center; display: none; }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a href="../index.html" class="brand">SSDL <span>South Sudan Digital Library</span></a>
+    </header>
+
+    <div class="auth-container">
+        <h2>Create an Account</h2>
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" required placeholder="reader@example.com">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn-submit">Register</button>
+        </form>
+        <p id="messageBox" class="error-msg"></p>
+        <p style="text-align: center; margin-top: 1rem;">
+            Already have an account? <a href="login.html">Login here</a>
+        </p>
+    </div>
+
+    <!-- Link our new JS file -->
+    <script src="../assets/js/auth.js"></script>
+</body>
 </html>
