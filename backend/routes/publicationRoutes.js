@@ -1,11 +1,12 @@
 const express = require('express');
 const router = express.Router();
-const { getPublications, createPublication } = require('../controllers/publicationController');
-const upload = require('../middleware/upload'); // Import multer
+const { getPublications, createPublication, getPublicationById } = require('../controllers/publicationController');
+const upload = require('../middleware/upload');
 
 router.get('/', getPublications);
-
-// Add 'upload.single("pdf")' to handle the file
 router.post('/', upload.single('pdf'), createPublication);
+
+// THIS IS THE MISSING ROUTE FOR THE READER
+router.get('/:id', getPublicationById);
 
 module.exports = router;

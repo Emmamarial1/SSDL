@@ -5,17 +5,19 @@ require('./config/db');
 const app = express();
 
 app.use(express.json());
+// Serve frontend files
 app.use(express.static(path.join(__dirname, '../frontend')));
 
-// Auth Routes
+// SERVE THE PDF FILES (This line was likely missing)
+app.use('/uploads', express.static(path.join(__dirname, '../storage/uploads')));
+
+// Routes
 const authRoutes = require('./routes/authRoutes');
 app.use('/api/auth', authRoutes);
 
-// Publication Routes (These lines belong HERE in app.js, not in publicationRoutes.js)
 const publicationRoutes = require('./routes/publicationRoutes');
 app.use('/api/publications', publicationRoutes);
 
-// Test route
 app.get('/api/health', (req, res) => {
     res.json({ status: 'success', message: 'SSDL Backend is alive!' });
 });

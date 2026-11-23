@@ -1,5 +1,32 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Read | SSDL</title><link rel="stylesheet" href="../assets/css/style.css"></head>
-<body><main class="page"><p class="eyebrow">SSDL development scaffold</p><h1>Read</h1><p>This page is a placeholder. Implement it during its assigned development phase.</p><a href="../index.html">Return to homepage</a></main></body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading | SSDL</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <!-- Load PDF.js from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        .reader-header { padding: 1rem 5vw; background: var(--white); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .reader-header h1 { margin: 0; font-size: 1.5rem; color: var(--navy); font-family: Georgia, serif; }
+        .reader-header a { text-decoration: none; color: var(--green); font-weight: bold; }
+        #canvas-container { display: flex; flex-direction: column; align-items: center; padding: 2rem 0; background: #525659; min-height: 100vh; }
+        canvas { margin-bottom: 1rem; box-shadow: 0 4px 10px rgba(0,0,0,0.3); background: white; max-width: 100%; height: auto; }
+        #loading { color: white; font-family: sans-serif; margin-top: 2rem; }
+    </style>
+</head>
+<body style="margin: 0; background: #525659;">
+    <div class="reader-header">
+        <a href="../library.html">&larr; Back to Library</a>
+        <h1 id="bookTitle">Loading...</h1>
+        <div style="width: 100px;"></div> <!-- Spacer for flexbox -->
+    </div>
+
+    <div id="canvas-container">
+        <p id="loading">Loading PDF pages... This may take a moment.</p>
+    </div>
+
+    <script src="../assets/js/reader.js"></script>
+</body>
 </html>
