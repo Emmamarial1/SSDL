@@ -4,22 +4,23 @@ require('./config/db');
 
 const app = express();
 
-// 1. JSON parser
 app.use(express.json());
-
-// 2. Serve static files (THIS MUST COME BEFORE THE 404 HANDLER)
 app.use(express.static(path.join(__dirname, '../frontend')));
 
-// 3. API Routes
+// Auth Routes
 const authRoutes = require('./routes/authRoutes');
 app.use('/api/auth', authRoutes);
 
-// 4. Test route
+// Publication Routes (These lines belong HERE in app.js, not in publicationRoutes.js)
+const publicationRoutes = require('./routes/publicationRoutes');
+app.use('/api/publications', publicationRoutes);
+
+// Test route
 app.get('/api/health', (req, res) => {
     res.json({ status: 'success', message: 'SSDL Backend is alive!' });
 });
 
-// 5. 404 Catch-all (MUST BE LAST)
+// 404 Catch-all
 app.use((req, res) => {
     res.status(404).json({ error: 'Route not found' });
 });

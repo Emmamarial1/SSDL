@@ -1,5 +1,72 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Upload | SSDL</title><link rel="stylesheet" href="../assets/css/style.css"></head>
-<body><main class="page"><p class="eyebrow">SSDL development scaffold</p><h1>Upload</h1><p>This page is a placeholder. Implement it during its assigned development phase.</p><a href="../index.html">Return to homepage</a></main></body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Publication | SSDL</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .form-container { max-width: 600px; margin: 4rem auto; background: var(--white); padding: 2rem; border-radius: 8px; border: 1px solid var(--border); }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 0.5rem; color: var(--navy); }
+        .form-group input, .form-group textarea { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 4px; font-family: inherit; }
+        .btn-submit { background: var(--gold); color: var(--navy); border: none; padding: 0.75rem 1.5rem; font-weight: bold; border-radius: 4px; cursor: pointer; }
+        .btn-submit:hover { background: #a88550; }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a href="../index.html" class="brand">SSDL <span>South Sudan Digital Library</span></a>
+    </header>
+
+    <div class="form-container">
+        <h2 style="font-family: Georgia, serif; color: var(--navy); margin-bottom: 1.5rem;">Add a Publication</h2>
+        
+        <form id="uploadForm">
+            <div class="form-group">
+                <label for="title">Book Title</label>
+                <input type="text" id="title" required placeholder="e.g. The History of Juba">
+            </div>
+            <div class="form-group">
+                <label for="description">Short Description</label>
+                <textarea id="description" rows="4" required placeholder="What is this book about?"></textarea>
+            </div>
+            <button type="submit" class="btn-submit">Submit Publication</button>
+        </form>
+        <p id="statusMessage" style="margin-top: 1rem; font-weight: bold; display: none;"></p>
+    </div>
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const status = document.getElementById('statusMessage');
+            status.style.display = 'block';
+            status.style.color = 'var(--navy)';
+            status.textContent = 'Submitting...';
+
+            const title = document.getElementById('title').value;
+            const description = document.getElementById('description').value;
+
+            try {
+                const response = await fetch('/api/publications', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, description })
+                });
+
+                if (response.ok) {
+                    status.style.color = 'green';
+                    status.textContent = 'Success! Redirecting to library...';
+                    setTimeout(() => window.location.href = '../library.html', 1500);
+                } else {
+                    status.style.color = 'red';
+                    status.textContent = 'Failed to add publication.';
+                }
+            } catch (err) {
+                status.style.color = 'red';
+                status.textContent = 'Server error.';
+            }
+        });
+    </script>
+</body>
 </html>
