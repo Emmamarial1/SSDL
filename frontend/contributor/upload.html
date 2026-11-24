@@ -45,48 +45,55 @@
     </div>
 
     <script>
-        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const status = document.getElementById('statusMessage');
-            status.style.display = 'block';
-            status.style.color = 'var(--navy)';
-            status.textContent = 'Uploading PDF and saving data...';
+    // Check if user is logged in immediately
+    const token = localStorage.getItem('ssdl_token');
+    if (!token) {
+        alert("You must be logged in to upload a publication.");
+        window.location.href = '../auth/login.html';
+    }
 
-            // Use FormData to package text and files together
-            const formData = new FormData();
-            formData.append('title', document.getElementById('title').value);
-            formData.append('description', document.getElementById('description').value);
-            
-            // Get the file from the file input
-            const pdfFile = document.getElementById('pdf').files[0];
-            if (pdfFile) {
-                formData.append('pdf', pdfFile);
-            }
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const status = document.getElementById('statusMessage');
+        status.style.display = 'block';
+        status.style.color = 'var(--navy)';
+        status.textContent = 'Uploading PDF and saving data...';
 
-            try {
-                const response = await fetch('/api/publications', {
-                    method: 'POST',
-                    // IMPORTANT: Do NOT set 'Content-Type': 'application/json' here. 
-                    // The browser automatically sets the correct multipart boundary.
-                    body: formData 
-                });
+        const formData = new FormData();
+        formData.append('title', document.getElementById('title').value);
+        formData.append('description', document.getElementById('description').value);
+        
+        const pdfFile = document.getElementById('pdf').files[0];
+        if (pdfFile) {
+            formData.append('pdf', pdfFile);
+        }
 
-                const data = await response.json();
+        try {
+            const response = await fetch('/api/publications', {
+                method: 'POST',
+                headers: {
+                    // Send the token to the backend!
+                    'Authorization': `Bearer ${token}`
+                },
+                body: formData 
+            });
 
-                if (response.ok) {
-                    status.style.color = 'green';
-                    status.textContent = 'Success! Redirecting to library...';
-                    setTimeout(() => window.location.href = '../library.html', 1500);
-                } else {
-                    status.style.color = 'red';
-                    status.textContent = data.message || 'Failed to add publication.';
-                }
-            } catch (err) {
-                console.error(err);
+            const data = await response.json();
+
+            if (response.ok) {
+                status.style.color = 'green';
+                status.textContent = 'Success! Your book is pending admin approval.';
+                setTimeout(() => window.location.href = '../library.html', 2000);
+            } else {
                 status.style.color = 'red';
-                status.textContent = 'Server error. Please check the console.';
+                status.textContent = data.message || 'Failed to add publication.';
             }
-        });
-    </script>
+        } catch (err) {
+            console.error(err);
+            status.style.color = 'red';
+            status.textContent = 'Server error.';
+        }
+    });
+</script>
 </body>
 </html>

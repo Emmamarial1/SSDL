@@ -19,37 +19,36 @@ const getPublications = async (req, res) => {
 };
 
 // Create a new publication WITH a PDF file
+// Create a new publication WITH a PDF file
 const createPublication = async (req, res) => {
     try {
-        const { title, description, contributor_id } = req.body;
+        const { title, description } = req.body;
+        const contributor_id = req.user.id; // Get ID from the verified token!
         
-        // 1. Check if file was uploaded by multer
         if (!req.file) {
             return res.status(400).json({ message: 'A PDF file is required.' });
         }
 
         const filePath = req.file.filename;
 
-        // 2. Insert the publication
+        // CHANGE: Force status to 'pending' instead of 'approved'
         const pubResult = await db.query(
-            "INSERT INTO publications (title, description, contributor_id, status) VALUES ($1, $2, $3, 'approved') RETURNING id",
-            [title, description, contributor_id || 1]
+            "INSERT INTO publications (title, description, contributor_id, status) VALUES ($1, $2, $3, 'pending') RETURNING id",
+            [title, description, contributor_id]
         );
         const publicationId = pubResult.rows[0].id;
 
-        // 3. Insert the file record linked to the publication
         await db.query(
             "INSERT INTO files (publication_id, file_path, file_size, mime_type) VALUES ($1, $2, $3, $4)",
             [publicationId, filePath, req.file.size, req.file.mimetype]
         );
         
-        res.status(201).json({ message: 'Publication and PDF uploaded successfully!' });
+        res.status(201).json({ message: 'Publication submitted for review successfully!' });
     } catch (err) {
         console.error(err);
         res.status(500).json({ message: 'Server error creating publication' });
     }
 };
-
 // Get a single publication by ID (NEW FUNCTION for the PDF Reader)
 const getPublicationById = async (req, res) => {
     try {
