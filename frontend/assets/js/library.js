@@ -1,16 +1,10 @@
 async function loadLibrary() {
     const grid = document.getElementById('libraryGrid');
+    const token = localStorage.getItem('ssdl_token');
     
     try {
         const response = await fetch('/api/publications');
         const data = await response.json();
-
-        // Prevent the .map() crash if the server returns an error
-        if (!response.ok || !Array.isArray(data)) {
-            console.error("Server error or invalid data:", data);
-            grid.innerHTML = '<p style="color: red;">Error loading library. Check console.</p>';
-            return;
-        }
 
         if (data.length === 0) {
             grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--muted);">No publications found in the library yet.</p>';
@@ -21,13 +15,36 @@ async function loadLibrary() {
             <div class="book-card">
                 <h3>${book.title}</h3>
                 <p>${book.description || 'No description provided.'}</p>
-                <a href="reader/read.html?id=${book.id}" class="btn-read">Read Book</a>
+                <a href="reader/read.html?id=${book.id}" class="btn-read" style="background: var(--gold); color: var(--navy); text-decoration: none; padding: 0.5rem 1rem; border-radius: 4px; font-weight: bold; display: inline-block;">Read Book</a>
+                ${token ? `<button onclick="saveFavorite(${book.id})" style="margin-left: 0.5rem; padding: 0.5rem 1rem; background: var(--navy); color: white; border: none; border-radius: 4px; cursor: pointer;">Save</button>` : ''}
             </div>
         `).join('');
 
     } catch (err) {
         console.error(err);
-        grid.innerHTML = '<p style="color: red;">Network error loading library.</p>';
+        grid.innerHTML = '<p style="color: red;">Error loading library.</p>';
+    }
+}
+
+async function saveFavorite(id) {
+    const token = localStorage.getItem('ssdl_token');
+    try {
+        const response = await fetch('/api/favorites', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}` 
+            },
+            body: JSON.stringify({ publication_id: id })
+        });
+
+        if (response.ok) {
+            alert("Saved to your favourites!");
+        } else {
+            alert("Could not save. Try logging in again.");
+        }
+    } catch (err) {
+        console.error(err);
     }
 }
 

@@ -4,12 +4,12 @@ const db = require('./config/db');
 
 const runMigration = async () => {
     try {
-        const sqlPath = path.join(__dirname, '../database/migrations/001_initial_schema.sql');
+        const sqlPath = path.join(__dirname, '../database/migrations/002_favorites.sql');
         const sql = fs.readFileSync(sqlPath, 'utf8');
         
-        console.log('Running migration...');
+        console.log('Running migration 002...');
         await db.query(sql);
-        console.log('Migration completed successfully! Tables created.');
+        console.log('Migration 002 completed successfully! Favorites table created.');
         process.exit(0);
     } catch (err) {
         console.error('Migration failed:', err);
