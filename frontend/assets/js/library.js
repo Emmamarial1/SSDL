@@ -1,13 +1,17 @@
-async function loadLibrary() {
+async function loadLibrary(searchQuery = '') {
     const grid = document.getElementById('libraryGrid');
     const token = localStorage.getItem('ssdl_token');
     
+    // Show loading state
+    grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--muted);">Loading...</p>';
+
     try {
-        const response = await fetch('/api/publications');
+        const url = searchQuery ? `/api/publications?search=${encodeURIComponent(searchQuery)}` : '/api/publications';
+        const response = await fetch(url);
         const data = await response.json();
 
         if (data.length === 0) {
-            grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--muted);">No publications found in the library yet.</p>';
+            grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--muted);">No publications found.</p>';
             return;
         }
 
@@ -48,4 +52,17 @@ async function saveFavorite(id) {
     }
 }
 
-document.addEventListener('DOMContentLoaded', loadLibrary);
+// Load initial library
+document.addEventListener('DOMContentLoaded', () => {
+    loadLibrary();
+
+    // Handle search form submission
+    const searchForm = document.getElementById('searchForm');
+    if (searchForm) {
+        searchForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const query = document.getElementById('searchInput').value.trim();
+            loadLibrary(query);
+        });
+    }
+});

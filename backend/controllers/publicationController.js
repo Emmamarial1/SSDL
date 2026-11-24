@@ -1,16 +1,27 @@
 const db = require('../config/db');
 
-// Get all APPROVED publications
+// Get all APPROVED publications (with optional search)
 const getPublications = async (req, res) => {
     try {
-        // We join with the files table to get the PDF path
-        const result = await db.query(
-            `SELECT p.id, p.title, p.description, p.status, p.created_at, f.file_path 
-             FROM publications p 
-             LEFT JOIN files f ON p.id = f.publication_id 
-             WHERE p.status = 'approved' 
-             ORDER BY p.created_at DESC`
-        );
+        const { search } = req.query;
+        
+        let query = `
+            SELECT p.id, p.title, p.description, p.status, p.created_at, f.file_path 
+            FROM publications p 
+            LEFT JOIN files f ON p.id = f.publication_id 
+            WHERE p.status = 'approved'
+        `;
+        let values = [];
+
+        // If a search term is provided, add it to the query
+        if (search) {
+            query += ` AND (p.title ILIKE $1 OR p.description ILIKE $1)`;
+            values.push(`%${search}%`);
+        }
+
+        query += ` ORDER BY p.created_at DESC`;
+
+        const result = await db.query(query, values);
         res.json(result.rows);
     } catch (err) {
         console.error(err);
@@ -19,11 +30,10 @@ const getPublications = async (req, res) => {
 };
 
 // Create a new publication WITH a PDF file
-// Create a new publication WITH a PDF file
 const createPublication = async (req, res) => {
     try {
         const { title, description } = req.body;
-        const contributor_id = req.user.id; // Get ID from the verified token!
+        const contributor_id = req.user.id; 
         
         if (!req.file) {
             return res.status(400).json({ message: 'A PDF file is required.' });
@@ -31,7 +41,6 @@ const createPublication = async (req, res) => {
 
         const filePath = req.file.filename;
 
-        // CHANGE: Force status to 'pending' instead of 'approved'
         const pubResult = await db.query(
             "INSERT INTO publications (title, description, contributor_id, status) VALUES ($1, $2, $3, 'pending') RETURNING id",
             [title, description, contributor_id]
@@ -49,7 +58,8 @@ const createPublication = async (req, res) => {
         res.status(500).json({ message: 'Server error creating publication' });
     }
 };
-// Get a single publication by ID (NEW FUNCTION for the PDF Reader)
+
+// Get a single publication by ID
 const getPublicationById = async (req, res) => {
     try {
         const { id } = req.params;
@@ -72,5 +82,4 @@ const getPublicationById = async (req, res) => {
     }
 };
 
-// Update the exports to include the new function
 module.exports = { getPublications, createPublication, getPublicationById };

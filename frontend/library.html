@@ -28,6 +28,17 @@
         <p>Browse our collection of preserved knowledge.</p>
     </div>
 
+        <div class="intro">
+        <h1 style="font-family: Georgia, serif; color: var(--navy);">Digital Library</h1>
+        <p>Browse our collection of preserved knowledge.</p>
+        
+        <!-- ADD THIS SEARCH BAR -->
+        <form id="searchForm" style="margin-top: 2rem; display: flex; gap: 1rem; max-width: 600px;">
+            <input type="text" id="searchInput" placeholder="Search by title or description..." style="flex: 1; padding: 0.75rem; border: 1px solid var(--border); border-radius: 4px; font-family: inherit;">
+            <button type="submit" style="padding: 0.75rem 1.5rem; background: var(--navy); color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Search</button>
+        </form>
+    </div>
+
     <div class="library-grid" id="libraryGrid">
         <!-- Books will appear here via JavaScript -->
     </div>
