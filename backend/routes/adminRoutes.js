@@ -1,12 +1,31 @@
 const express = require('express');
 const router = express.Router();
-const { getPendingSubmissions, approvePublication } = require('../controllers/adminController');
+const adminController = require('../controllers/adminController');
 const { verifyToken, isAdmin } = require('../middleware/authMiddleware');
 
+// Protect all routes in this file
 router.use(verifyToken);
 router.use(isAdmin);
 
-router.get('/submissions', getPendingSubmissions);
-router.put('/submissions/:id/approve', approvePublication);
+// --- Dashboard Stats ---
+router.get('/stats', adminController.getDashboardStats);
+
+// --- Publications Moderation ---
+router.get('/pending', adminController.getPendingPublications);
+router.put('/publications/:id/status', adminController.updateStatus);
+
+// --- Master Publication Management ---
+router.get('/publications', adminController.getAllPublications);
+router.delete('/publications/:id', adminController.deletePublication);
+
+// --- User Management ---
+router.get('/users', adminController.getAllUsers);
+router.put('/users/:id/role', adminController.updateUserRole);
+router.delete('/users/:id', adminController.deleteUser);
+
+// --- Category Management ---
+router.get('/categories', adminController.getAllCategoriesAdmin);
+router.post('/categories', adminController.createCategory);
+router.delete('/categories/:id', adminController.deleteCategory);
 
 module.exports = router;

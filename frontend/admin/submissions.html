@@ -1,5 +1,77 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Submissions | SSDL</title><link rel="stylesheet" href="../assets/css/style.css"></head>
-<body><main class="page"><p class="eyebrow">SSDL development scaffold</p><h1>Submissions</h1><p>This page is a placeholder. Implement it during its assigned development phase.</p><a href="../index.html">Return to homepage</a></main></body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moderation Queue | SSDL Admin</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body style="display: flex; flex-direction: column; min-height: 100vh; background-color: var(--ivory);">
+
+    <!-- Header -->
+    <header class="site-header">
+        <a href="/index.html" class="brand">
+            <img src="/assets/images/logo.png" alt="SSDL Logo">
+            <span>South Sudan Digital Library</span>
+        </a>
+        <nav></nav>
+    </header>
+
+    <!-- Premium Admin Hero -->
+    <section class="dashboard-hero" style="padding: 2.5rem 0; border-bottom: 3px solid var(--gold);">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <span class="dashboard-eyebrow" style="color: #ff6b6b; text-transform: uppercase; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em;">Administrator Access</span>
+                <h1 style="font-family: var(--font-heading); color: white; font-size: 2rem; margin-bottom: 0.2rem;">Moderation Queue</h1>
+                <p style="color: #a0aab0;">Review pending publications before they are published to the global library.</p>
+            </div>
+            <div style="background: rgba(255,255,255,0.05); padding: 1rem 2rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); text-align: center; backdrop-filter: blur(10px);">
+                <span style="display: block; font-size: 0.7rem; text-transform: uppercase; color: var(--gold); font-weight: 700; letter-spacing: 0.05em; margin-bottom: 0.2rem;">Pending Review</span>
+                <span id="pendingCount" style="font-size: 2rem; font-weight: 800; color: white; line-height: 1;">0</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="container" style="padding: 3rem 1.5rem; flex: 1;">
+        
+        <!-- Data Table Card -->
+        <div class="settings-card animate-in" style="padding: 0; overflow: hidden; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.05);">
+            
+            <div style="overflow-x: auto;">
+                <table class="premium-table" id="adminTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Document Title</th>
+                            <th style="width: 25%;">Author / Creator</th>
+                            <th style="width: 20%;">Submitted By</th>
+                            <th style="width: 10%;">Date</th>
+                            <th style="width: 15%; text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminGrid">
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--muted); padding: 3rem;">
+                                <div class="spinner" style="margin: 0 auto 1rem; border-top-color: var(--gold);"></div>
+                                Loading queue...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer style="background: #0d1c23; padding: 1.5rem 0; text-align: center; border-top: 1px solid rgba(255,255,255,0.05);">
+        <div class="container">
+            <p style="color: #a0aab0; font-size: 0.75rem;">&copy; 2026 South Sudan Digital Library. Admin System.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="../assets/js/main.js"></script>
+    <script src="../assets/js/admin-submissions.js"></script>
+</body>
 </html>

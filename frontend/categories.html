@@ -1,22 +1,63 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Library Departments | SSDL</title>
-  <link rel="stylesheet" href="assets/css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Categories | SSDL Admin</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
 </head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="index.html">SSDL <span>South Sudan Digital Library</span></a>
-    <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="library.html">Library</a><a href="categories.html">Departments</a><a href="about.html">About</a></nav>
-  </header>
-  <main class="page">
-    <p class="eyebrow">South Sudan Digital Library</p>
-    <h1>Library Departments</h1>
-    <p>This page is part of the initial project scaffold. Its content and functionality will be developed in the relevant roadmap phase.</p>
-  </main>
-  <footer><p>South Sudan Digital Library · Independent initiative</p></footer>
-  <script src="assets/js/main.js"></script>
+<body style="display: flex; flex-direction: column; min-height: 100vh; background-color: var(--ivory);">
+
+    <!-- Header -->
+    <header class="site-header">
+        <a href="/index.html" class="brand">
+            <img src="/assets/images/logo.png" alt="SSDL Logo">
+            <span>South Sudan Digital Library</span>
+        </a>
+        <nav></nav>
+    </header>
+
+    <!-- Admin Hero -->
+    <section class="dashboard-hero" style="padding: 2.5rem 0; border-bottom: 3px solid var(--gold);">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <span class="dashboard-eyebrow" style="color: var(--gold);">System Management</span>
+                <h1 style="font-family: var(--font-heading); color: white; font-size: 2rem; margin-bottom: 0.2rem;">Department Directory</h1>
+                <p style="color: #a0aab0;">Manage the categories and departments used across the library.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="container" style="padding: 3rem 1.5rem; flex: 1;">
+        
+        <!-- Add Category Card -->
+        <div class="settings-card animate-in" style="margin-bottom: 2rem; padding: 1.5rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 250px;">
+                <h3 style="font-family: var(--font-heading); font-size: 1.1rem; color: var(--navy); margin-bottom: 0.2rem;">Add New Department</h3>
+                <p style="font-size: 0.8rem; color: var(--muted);">Create a new category for users to upload to.</p>
+            </div>
+            <form id="addCategoryForm" style="display: flex; gap: 0.5rem; flex: 2; min-width: 300px;">
+                <input type="text" id="newCategoryName" class="form-control" placeholder="e.g., Environmental Studies" required style="flex: 1; padding: 0.6rem 1rem;">
+                <button type="submit" class="btn" style="padding: 0 1.5rem;">Add</button>
+            </form>
+        </div>
+
+        <!-- Categories Grid -->
+        <div id="categoriesGrid" class="compact-grid">
+            <p style="color: var(--muted); grid-column: 1/-1;">Loading categories...</p>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer style="background: #0d1c23; padding: 1.5rem 0; text-align: center; border-top: 1px solid rgba(255,255,255,0.05);">
+        <div class="container">
+            <p style="color: #a0aab0; font-size: 0.75rem;">&copy; 2026 South Sudan Digital Library. Admin System.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/js/main.js"></script>
+    <script src="../assets/js/admin-categories.js"></script>
 </body>
 </html>

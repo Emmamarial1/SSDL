@@ -3,35 +3,86 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Favourites | SSDL</title>
-    <link rel="stylesheet" href="../assets/css/style.css">
-    <style>
-        .library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem; padding: 3rem 8vw; }
-        .book-card { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-        .book-card h3 { margin: 0 0 1rem 0; color: var(--navy); font-family: Georgia, serif; }
-        .btn-read { display: inline-block; padding: 0.5rem 1rem; background: var(--gold); color: var(--navy); text-decoration: none; border-radius: 4px; font-weight: bold; margin-right: 0.5rem; }
-        .btn-remove { display: inline-block; padding: 0.5rem 1rem; background: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
-    </style>
+    <title>My Favourites | South Sudan Digital Library</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
-<body>
+<body style="display: flex; flex-direction: column; min-height: 100vh; background-color: var(--ivory);">
+
+    <!-- Compact Header -->
     <header class="site-header">
-        <a href="../index.html" class="brand">SSDL <span>South Sudan Digital Library</span></a>
+        <a href="/index.html" class="brand">
+            <img src="/assets/images/logo.png" alt="SSDL Logo">
+            <span>South Sudan Digital Library</span>
+        </a>
         <nav>
-            <a href="../library.html">Library</a>
-            <a href="favourites.html">My Favourites</a>
-            <a href="#" onclick="logout()">Logout</a>
+            <!-- Populated dynamically by main.js -->
         </nav>
     </header>
 
-    <div class="intro">
-        <h1 style="font-family: Georgia, serif; color: var(--navy);">My Favourites</h1>
-        <p>Your personal saved collection.</p>
+    <!-- Premium Dashboard Header -->
+    <div class="dashboard-header">
+        <div class="container">
+            <div>
+                <h1>My Favourites</h1>
+                <p>Your personal digital bookshelf.</p>
+            </div>
+            <div class="dashboard-stats">
+                <div class="stat-box">
+                    <h3 id="totalSaved">0</h3>
+                    <p>Books Saved</p>
+                </div>
+                <div class="stat-box">
+                    <h3>0</h3>
+                    <p>Pages Read</p>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <div class="library-grid" id="favoritesGrid">
-        <!-- Books will appear here -->
+    <!-- Main Content -->
+    <div class="container" style="flex: 1; padding-top: 3rem; padding-bottom: 5rem;">
+        <div id="favoritesGrid" class="visual-book-grid">
+            <!-- Books injected here via dashboard.js -->
+            <p style="color: var(--muted);">Loading your collection...</p>
+        </div>
     </div>
 
-    <script src="../assets/js/dashboard.js"></script>
+    <!-- Rich Dark Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="/index.html" class="footer-brand">
+                        <img src="/assets/images/logo.png" alt="SSDL Logo">
+                    </a>
+                    <p>Preserving Knowledge. Connecting Generations. An independent initiative dedicated to securing South Sudan's intellectual and cultural heritage.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Explore</h4>
+                    <a href="/library.html">Digital Library</a>
+                    <a href="/library.html">Browse Categories</a>
+                    <a href="/reader-dashboard/favourites.html">My Favourites</a>
+                    <a href="/contributor/upload.html">Contribute a Book</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Resources</h4>
+                    <a href="/about.html">About Us</a>
+                    <a href="#">Copyright Policy</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact Us</h4>
+                    <p>Juba, South Sudan</p>
+                    <p>Email: info@ssdl.org</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div>&copy; 2026 South Sudan Digital Library (SSDL). All rights reserved.</div>
+                <div>An independent knowledge preservation platform.</div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/assets/js/dashboard.js"></script>
+    <script src="/assets/js/main.js"></script>
 </body>
 </html>

@@ -1,32 +1,30 @@
 const jwt = require('jsonwebtoken');
 
-const verifyToken = (req, res, next) => {
-    const authHeader = req.headers['authorization'];
-    if (!authHeader) {
-        return res.status(401).json({ message: 'Access denied. No token provided.' });
+const JWT_SECRET = process.env.JWT_SECRET || 'ssdl_super_secret_key_2026';
+
+exports.verifyToken = (req, res, next) => {
+    const authHeader = req.headers.authorization;
+    
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ message: 'Access Denied. No token provided.' });
     }
 
-    const token = authHeader.split(' ')[1]; 
-    if (!token) {
-        return res.status(401).json({ message: 'Access denied. Invalid token format.' });
-    }
+    const token = authHeader.split(' ')[1];
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback_secret_key_change_this_later');
-        req.user = decoded; 
-        next(); 
+        const decoded = jwt.verify(token, JWT_SECRET);
+        req.user = decoded; // This is what sets req.user
+        next();
     } catch (err) {
-        res.status(400).json({ message: 'Invalid token.' });
+        console.error("JWT Error:", err.message);
+        res.status(401).json({ message: 'Invalid or expired token.' });
     }
 };
 
-const isAdmin = (req, res, next) => {
+exports.isAdmin = (req, res, next) => {
     if (req.user && (req.user.role === 'admin' || req.user.role === 'owner')) {
-        next(); 
+        next();
     } else {
-        res.status(403).json({ message: 'Access denied. Administrator privileges required.' });
+        res.status(403).json({ message: 'Access Denied. Admin privileges required.' });
     }
 };
-
-// THIS IS THE CRITICAL LINE: Both must be exported as an object
-module.exports = { verifyToken, isAdmin };

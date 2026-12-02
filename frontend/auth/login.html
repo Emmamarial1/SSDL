@@ -4,43 +4,68 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | South Sudan Digital Library</title>
-    <link rel="stylesheet" href="../assets/css/style.css">
-    <style>
-        .auth-container { max-width: 400px; margin: 5rem auto; padding: 2rem; background: var(--white); border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-        .auth-container h2 { margin-bottom: 1.5rem; text-align: center; color: var(--navy); }
-        .form-group { margin-bottom: 1rem; }
-        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--navy); }
-        .form-group input { width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; }
-        .btn-submit { width: 100%; padding: 0.75rem; background: var(--navy); color: var(--white); border: none; border-radius: 4px; font-weight: bold; cursor: pointer; margin-top: 1rem; }
-        .btn-submit:hover { background: var(--green); }
-        .error-msg { color: red; font-size: 0.9rem; margin-top: 1rem; text-align: center; display: none; }
-    </style>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
-<body>
-    <header class="site-header">
-        <a href="../index.html" class="brand">SSDL <span>South Sudan Digital Library</span></a>
+<body style="display: flex; flex-direction: column; min-height: 100vh; background-color: var(--navy);">
+    
+    <!-- Header -->
+    <header class="site-header" style="background: transparent; border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <a href="/index.html" class="brand" style="color: var(--white);">
+            <img src="/assets/images/logo.png" alt="SSDL Logo" style="filter: brightness(0) invert(1);">
+            <span style="color: #a0aab0;">South Sudan Digital Library</span>
+        </a>
+        <nav>
+            <!-- Populated dynamically by main.js -->
+        </nav>
     </header>
 
-    <div class="auth-container">
-        <h2>Welcome Back</h2>
-        <form id="loginForm">
-            <div class="form-group">
-                <label for="email">Email Address</label>
-                <input type="email" id="email" required>
+    <!-- Main Content (Premium Dark Wrapper) -->
+    <div class="auth-wrapper-premium" style="flex: 1;">
+        
+        <!-- Background Glow Effects -->
+        <div class="auth-glow auth-glow-1"></div>
+        <div class="auth-glow auth-glow-2"></div>
+
+        <div class="auth-card-premium animate-in">
+            <div class="auth-card-header">
+                <h2>Welcome Back</h2>
+                <p>Log in to access your saved collections and contribute.</p>
             </div>
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" required>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" class="form-control" placeholder="reader@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+                </div>
+                
+                <div class="auth-options-row">
+                    <label><input type="checkbox"> Remember me</label>
+                    <a href="#">Forgot password?</a>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn btn-auth-premium">Sign In</button>
+            </form>
+            <p id="messageBox" style="text-align: center; margin-top: 1rem; font-size: 0.85rem; display: none; font-weight: 600;"></p>
+            
+            <div class="auth-footer-links">
+                Don't have an account? <a href="/auth/register.html">Register here</a>
             </div>
-            <button type="submit" class="btn-submit">Login</button>
-        </form>
-        <p id="messageBox" class="error-msg"></p>
-        <p style="text-align: center; margin-top: 1rem;">
-            Need an account? <a href="register.html">Register here</a>
-        </p>
+        </div>
     </div>
 
-    <!-- Link our new JS file -->
-    <script src="../assets/js/auth.js"></script>
+    <!-- Footer (Kept minimal for the dark theme) -->
+    <footer style="background: #0d1c23; padding: 1.5rem 0; text-align: center; border-top: 1px solid rgba(255,255,255,0.05);">
+        <div class="container">
+            <p style="color: #a0aab0; font-size: 0.75rem;">&copy; 2026 South Sudan Digital Library (SSDL). All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="/assets/js/auth.js"></script>
+    <script src="/assets/js/main.js"></script>
 </body>
 </html>

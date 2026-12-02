@@ -1,22 +1,180 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>About SSDL | SSDL</title>
-  <link rel="stylesheet" href="assets/css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | South Sudan Digital Library</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="index.html">SSDL <span>South Sudan Digital Library</span></a>
-    <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="library.html">Library</a><a href="categories.html">Departments</a><a href="about.html">About</a></nav>
-  </header>
-  <main class="page">
-    <p class="eyebrow">South Sudan Digital Library</p>
-    <h1>About SSDL</h1>
-    <p>This page is part of the initial project scaffold. Its content and functionality will be developed in the relevant roadmap phase.</p>
-  </main>
-  <footer><p>South Sudan Digital Library · Independent initiative</p></footer>
-  <script src="assets/js/main.js"></script>
+<body style="display: flex; flex-direction: column; min-height: 100vh; background-color: var(--ivory);">
+
+    <!-- Header -->
+    <header class="site-header">
+        <a href="/index.html" class="brand">
+            <img src="/assets/images/logo.png" alt="SSDL Logo">
+            <span>South Sudan Digital Library</span>
+        </a>
+        <nav></nav>
+    </header>
+
+    <!-- About Hero (Compact) -->
+    <section class="about-hero">
+        <div class="container" style="position: relative; z-index: 1;">
+            <span class="hero-badge">Our Story & Mission</span>
+            <h1>Preserving the past.<br><em>Connecting Generations.</em></h1>
+            <p>In a nation where millions are rebuilding, access to knowledge is not a luxury—it is the foundation of resilience. The SSDL exists to secure South Sudan's intellectual heritage, ensuring that the lessons of the past are never lost, and that knowledge reaches everyone, everywhere.</p>
+        </div>
+    </section>
+
+    <!-- Context & Mission Section -->
+    <section class="about-split">
+        <div>
+            <span class="about-eyebrow">The Challenge We Address</span>
+            <h2>A generation at risk of losing its intellectual anchor.</h2>
+            <p>
+                South Sudan faces one of the world's most acute education crises. With over <strong>3.4 million children aged 3–17 requiring educational support</strong> and millions more having never set foot in a classroom, the formal system is under immense strain. The demand for teachers far outstrips supply, and infrastructure gaps remain vast.
+            </p>
+            <p>
+                Yet, alongside these challenges exists a profound wealth of <strong>indigenous knowledge</strong>—from traditional medicine and environmental stewardship to customary law, oral history, and literature—that has sustained communities for generations. This knowledge, often undocumented and passed down orally, is at severe risk of disappearing. <strong>We are here to ensure it is never lost.</strong>
+            </p>
+        </div>
+
+        <div class="about-image-wrapper">
+            <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Library Archives">
+            <div class="floating-badge">
+                <h4>100%</h4>
+                <p>Open Access for All</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Our Mission & Vision (Dark Section) -->
+    <section class="mission-vision-section">
+        <div class="container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 4rem;">
+            
+            <!-- Mission -->
+            <div>
+                <div>
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                </div>
+                <h3>Our Mission</h3>
+                <p>
+                    To build a secure, accessible, and permanent digital repository of South Sudanese knowledge across <strong>all fields</strong>—science, law, literature, history, and culture. We actively digitize and share these resources, making them freely available to students, researchers, and the global diaspora, ensuring that knowledge reaches everyone regardless of physical infrastructure or geographic location.
+                </p>
+            </div>
+
+            <!-- Vision -->
+            <div>
+                <div>
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </div>
+                <h3>Our Vision</h3>
+                <p>
+                    A South Sudan where every citizen, from Juba to the most remote village, has the tools to learn from their own history. We envision a future where the nation's intellectual and cultural heritage fuels a renaissance of critical thought, research, and pride—connecting generations through the power of shared, universally accessible knowledge.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Thematic Focus Areas -->
+    <section class="focus-section">
+        <div class="container">
+            <div style="text-align: center; margin-bottom: 4rem;">
+                <h2 style="font-family: var(--font-heading); font-size: 2.2rem; color: var(--navy);">Where We Focus</h2>
+                <p style="color: var(--muted); font-size: 1rem; margin-top: 0.5rem;">Connecting the dots between history, culture, and modern education.</p>
+            </div>
+            
+            <div class="focus-grid">
+                <!-- Focus 1 -->
+                <div class="focus-card">
+                    <div class="focus-icon" style="color: var(--gold);">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                    </div>
+                    <h3>Supporting Education</h3>
+                    <p>South Sudan's education system is shifting toward a competency-based curriculum. We provide supplementary materials and historical context that support this transition, giving teachers and students resources that go beyond the textbook.</p>
+                </div>
+
+                <!-- Focus 2 -->
+                <div class="focus-card">
+                    <div class="focus-icon" style="color: var(--green);">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"></path><path d="M12 6v6l4 2"></path></svg>
+                    </div>
+                    <h3>Preserving Wisdom</h3>
+                    <p>From traditional medicine to customary environmental management, South Sudan's indigenous knowledge is a vital resource. We document these practices to ensure they inform future research and are not lost to time.</p>
+                </div>
+
+                <!-- Focus 3 -->
+                <div class="focus-card">
+                    <div class="focus-icon" style="color: var(--navy);">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    </div>
+                    <h3>Shared Narrative</h3>
+                    <p>The National Archives of South Sudan is a monumental project to secure the nation's collective memory. We complement this by making diverse, community-level knowledge accessible, helping to weave a unified national identity.</p>
+                </div>
+
+                <!-- Focus 4 -->
+                <div class="focus-card">
+                    <div class="focus-icon" style="color: #d39e00;">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                    </div>
+                    <h3>Universal Access</h3>
+                    <p>We are building a platform that spans all necessary fields—from Science and Technology to Law, Politics, and Business. Our goal is to ensure that anyone, anywhere, can access the full spectrum of South Sudanese knowledge.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="cta-section">
+        <div class="cta-box">
+            <h2>Help us build the archive.</h2>
+            <p>Whether you are an author with a manuscript, an institution with archives, or a community elder with stories to share—there is a place for you here.</p>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="/contributor/upload.html" class="btn" style="padding: 0.8rem 2rem; font-size: 0.95rem;">Upload a Publication</a>
+                <a href="mailto:contact@ssdl.org" class="btn btn-outline" style="padding: 0.8rem 2rem; font-size: 0.95rem;">Contact Us</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- UNIFORM FOOTER (Matching index.html) -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="/index.html" class="footer-brand">
+                        <img src="/assets/images/logo.png" alt="SSDL Logo">
+                    </a>
+                    <p>Preserving Knowledge. Connecting Generations. An independent initiative dedicated to securing South Sudan's intellectual and cultural heritage.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Explore</h4>
+                    <a href="/library.html">Digital Library</a>
+                    <a href="/library.html">Browse Categories</a>
+                    <a href="/reader-dashboard/index.html">My Dashboard</a>
+                    <a href="/contributor/upload.html">Contribute a Book</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Resources</h4>
+                    <a href="/about.html">About Us</a>
+                    <a href="#">Copyright Policy</a>
+                    <a href="#">Terms of Use</a>
+                    <a href="#">Privacy Policy</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact Us</h4>
+                    <p>Juba, South Sudan</p>
+                    <p>Email: info@ssdl.org</p>
+                    <p>Support: help@ssdl.org</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div>&copy; 2026 South Sudan Digital Library (SSDL). All rights reserved.</div>
+                <div>An independent knowledge preservation platform.</div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/assets/js/main.js"></script>
 </body>
 </html>

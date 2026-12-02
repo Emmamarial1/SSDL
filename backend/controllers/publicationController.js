@@ -1,25 +1,40 @@
 const db = require('../config/db');
 
-// Get all APPROVED publications (with optional search)
+// 1. Get all APPROVED publications (for the public Library)
 const getPublications = async (req, res) => {
     try {
-        const { search } = req.query;
-        
+        const { search, categories, sort } = req.query;
         let query = `
-            SELECT p.id, p.title, p.description, p.status, p.created_at, f.file_path 
+            SELECT p.id, p.title, p.author, p.description, p.status, p.created_at, 
+                   f.file_path, f.file_size, c.name as category_name
             FROM publications p 
             LEFT JOIN files f ON p.id = f.publication_id 
+            LEFT JOIN categories c ON p.category_id = c.id
             WHERE p.status = 'approved'
         `;
         let values = [];
+        let paramCount = 1;
 
-        // If a search term is provided, add it to the query
         if (search) {
-            query += ` AND (p.title ILIKE $1 OR p.description ILIKE $1)`;
+            query += ` AND (p.title ILIKE $${paramCount} OR p.description ILIKE $${paramCount})`;
             values.push(`%${search}%`);
+            paramCount++;
         }
 
-        query += ` ORDER BY p.created_at DESC`;
+        if (categories) {
+            const ids = categories.split(',').map(Number);
+            query += ` AND p.category_id = ANY($${paramCount}::int[])`;
+            values.push(ids);
+            paramCount++;
+        }
+
+        if (sort === 'oldest') {
+            query += ` ORDER BY p.created_at ASC`;
+        } else if (sort === 'title') {
+            query += ` ORDER BY p.title ASC`;
+        } else {
+            query += ` ORDER BY p.created_at DESC`;
+        }
 
         const result = await db.query(query, values);
         res.json(result.rows);
@@ -29,10 +44,13 @@ const getPublications = async (req, res) => {
     }
 };
 
-// Create a new publication WITH a PDF file
+// 2. Create a new publication (Uploads go to 'pending')
 const createPublication = async (req, res) => {
     try {
-        const { title, description } = req.body;
+        // Include author in the destructuring
+        const { title, author, description, category_id } = req.body; 
+        
+        // CRITICAL: Use the logged-in user's ID from the token
         const contributor_id = req.user.id; 
         
         if (!req.file) {
@@ -41,12 +59,14 @@ const createPublication = async (req, res) => {
 
         const filePath = req.file.filename;
 
+        // Insert publication as 'pending' WITH the author
         const pubResult = await db.query(
-            "INSERT INTO publications (title, description, contributor_id, status) VALUES ($1, $2, $3, 'pending') RETURNING id",
-            [title, description, contributor_id]
+            "INSERT INTO publications (title, author, description, category_id, contributor_id, status) VALUES ($1, $2, $3, $4, $5, 'pending') RETURNING id",
+            [title, author, description, category_id || null, contributor_id]
         );
         const publicationId = pubResult.rows[0].id;
 
+        // Insert file details
         await db.query(
             "INSERT INTO files (publication_id, file_path, file_size, mime_type) VALUES ($1, $2, $3, $4)",
             [publicationId, filePath, req.file.size, req.file.mimetype]
@@ -54,19 +74,21 @@ const createPublication = async (req, res) => {
         
         res.status(201).json({ message: 'Publication submitted for review successfully!' });
     } catch (err) {
-        console.error(err);
+        console.error("Database Insert Error:", err);
         res.status(500).json({ message: 'Server error creating publication' });
     }
 };
 
-// Get a single publication by ID
+// 3. Get a single publication by ID (for the Reader)
 const getPublicationById = async (req, res) => {
     try {
         const { id } = req.params;
         const result = await db.query(
-            `SELECT p.id, p.title, p.description, p.created_at, f.file_path 
+            `SELECT p.id, p.title, p.author, p.description, p.created_at, 
+                    f.file_path, f.file_size, c.name as category_name 
              FROM publications p 
              LEFT JOIN files f ON p.id = f.publication_id 
+             LEFT JOIN categories c ON p.category_id = c.id
              WHERE p.id = $1`,
             [id]
         );
@@ -82,4 +104,33 @@ const getPublicationById = async (req, res) => {
     }
 };
 
-module.exports = { getPublications, createPublication, getPublicationById };
+// 4. Get all categories
+const getCategories = async (req, res) => {
+    try {
+        const result = await db.query('SELECT * FROM categories ORDER BY id ASC');
+        res.json(result.rows);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Server error fetching categories' });
+    }
+};
+
+// 5. Get logged-in user's submissions (for Contributor Dashboard)
+const getMySubmissions = async (req, res) => {
+    try {
+        const result = await db.query(
+            `SELECT p.id, p.title, p.status, p.created_at, c.name as category_name 
+             FROM publications p 
+             LEFT JOIN categories c ON p.category_id = c.id
+             WHERE p.contributor_id = $1 
+             ORDER BY p.created_at DESC`,
+            [req.user.id]
+        );
+        res.json(result.rows);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Server error fetching submissions' });
+    }
+};
+
+module.exports = { getPublications, createPublication, getPublicationById, getCategories, getMySubmissions };

@@ -1,5 +1,181 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Categories | SSDL</title><link rel="stylesheet" href="../assets/css/style.css"></head>
-<body><main class="page"><p class="eyebrow">SSDL development scaffold</p><h1>Categories</h1><p>This page is a placeholder. Implement it during its assigned development phase.</p><a href="../index.html">Return to homepage</a></main></body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Departments | SSDL Admin</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body style="display: flex; flex-direction: column; min-height: 100vh; background-color: var(--ivory);">
+
+    <!-- Header -->
+    <header class="site-header">
+        <a href="/index.html" class="brand">
+            <img src="/assets/images/logo.png" alt="SSDL Logo">
+            <span>South Sudan Digital Library</span>
+        </a>
+        <nav></nav>
+    </header>
+
+    <!-- Admin Hero -->
+    <section class="dashboard-hero" style="padding: 2.5rem 0; border-bottom: 3px solid var(--gold); background: var(--navy);">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <span class="dashboard-eyebrow" style="color: var(--gold); text-transform: uppercase; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em;">System Management</span>
+                <h1 style="font-family: var(--font-heading); color: white; font-size: 2rem; margin-bottom: 0.2rem;">Departments & Categories</h1>
+                <p style="color: #a0aab0;">Manage the academic structure of the library.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="container" style="padding: 3rem 1.5rem; flex: 1; display: grid; grid-template-columns: 300px 1fr; gap: 2rem; align-items: start;">
+        
+        <!-- Add Category Form -->
+        <div style="background: var(--white); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border);">
+            <h3 style="font-family: var(--font-heading); color: var(--navy); font-size: 1.2rem; margin-bottom: 1rem;">Add New Category</h3>
+            <form id="addCategoryForm">
+                <div class="form-group">
+                    <label for="catName">Department Name <span style="color:red;">*</span></label>
+                    <input type="text" id="catName" class="form-control" required placeholder="e.g. Sports & Recreation">
+                </div>
+                <div class="form-group">
+                    <label for="catDesc">Description</label>
+                    <textarea id="catDesc" class="form-control" rows="3" placeholder="Brief description..."></textarea>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Create Category</button>
+            </form>
+            <p id="formMessage" style="margin-top: 1rem; font-size: 0.85rem; text-align: center; display: none;"></p>
+        </div>
+
+        <!-- Categories Table -->
+        <div class="settings-card" style="padding: 0; overflow: hidden; background: white; border-radius: 8px; border: 1px solid var(--border);">
+            <div style="padding: 1.5rem; border-bottom: 1px solid var(--border);">
+                <h3 style="font-family: var(--font-heading); color: var(--navy); font-size: 1.2rem; margin: 0;">All Departments</h3>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="premium-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="background: var(--ivory); border-bottom: 2px solid var(--border);">
+                            <th style="padding: 1rem 1.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--navy);">Name</th>
+                            <th style="padding: 1rem 1.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--navy);">Description</th>
+                            <th style="padding: 1rem 1.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--navy);">Publications</th>
+                            <th style="padding: 1rem 1.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--navy); text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categoriesTableBody">
+                        <tr><td colspan="4" style="padding: 2rem; text-align: center; color: var(--muted);">Loading categories...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer style="background: #0d1c23; padding: 1.5rem 0; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); margin-top: auto;">
+        <div class="container">
+            <p style="color: #a0aab0; font-size: 0.75rem;">&copy; 2026 South Sudan Digital Library. Admin System.</p>
+        </div>
+    </footer>
+
+    <script src="/assets/js/main.js"></script>
+    <script>
+        const token = localStorage.getItem('ssdl_token');
+        const userStr = localStorage.getItem('ssdl_user');
+
+        if (!token || !userStr) {
+            window.location.href = '/auth/login.html';
+        }
+
+        const authHeaders = {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        };
+
+        const tbody = document.getElementById('categoriesTableBody');
+        const form = document.getElementById('addCategoryForm');
+        const formMessage = document.getElementById('formMessage');
+
+        async function loadCategories() {
+            try {
+                const res = await fetch('/api/admin/categories', { headers: authHeaders });
+                const data = await res.json();
+
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="padding: 2rem; text-align: center;">No categories found.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.map(cat => `
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 1rem 1.5rem; font-weight: 600; color: var(--navy);">${cat.name}</td>
+                        <td style="padding: 1rem 1.5rem; color: var(--muted); font-size: 0.85rem;">${cat.description || '-'}</td>
+                        <td style="padding: 1rem 1.5rem;">
+                            <span style="background: var(--ivory); padding: 0.2rem 0.6rem; border-radius: 50px; font-size: 0.75rem; font-weight: bold; color: var(--navy);">
+                                ${cat.pub_count} Books
+                            </span>
+                        </td>
+                        <td style="padding: 1rem 1.5rem; text-align: right;">
+                            <button onclick="deleteCategory(${cat.id}, '${cat.name}')" class="btn btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.7rem;">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error(err);
+                tbody.innerHTML = '<tr><td colspan="4" style="padding: 2rem; text-align: center; color: red;">Error loading categories.</td></tr>';
+            }
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('catName').value;
+            const description = document.getElementById('catDesc').value;
+
+            try {
+                const res = await fetch('/api/admin/categories', {
+                    method: 'POST',
+                    headers: authHeaders,
+                    body: JSON.stringify({ name, description })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    formMessage.style.display = 'block';
+                    formMessage.style.color = 'var(--green)';
+                    formMessage.textContent = 'Category created successfully!';
+                    form.reset();
+                    loadCategories();
+                    setTimeout(() => formMessage.style.display = 'none', 3000);
+                } else {
+                    formMessage.style.display = 'block';
+                    formMessage.style.color = '#dc3545';
+                    formMessage.textContent = data.message;
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        });
+
+        async function deleteCategory(id, name) {
+            if (!confirm(`Are you sure you want to delete the "${name}" department?`)) return;
+            
+            try {
+                const res = await fetch(`/api/admin/categories/${id}`, {
+                    method: 'DELETE',
+                    headers: authHeaders
+                });
+                
+                if (res.ok) {
+                    loadCategories();
+                } else {
+                    const data = await res.json();
+                    alert(data.message);
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        loadCategories();
+    </script>
+</body>
 </html>

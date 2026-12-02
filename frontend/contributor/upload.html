@@ -3,97 +3,200 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload Publication | SSDL</title>
-    <link rel="stylesheet" href="../assets/css/style.css">
-    <style>
-        .form-container { max-width: 600px; margin: 4rem auto; background: var(--white); padding: 2rem; border-radius: 8px; border: 1px solid var(--border); }
-        .form-group { margin-bottom: 1.5rem; }
-        .form-group label { display: block; font-weight: bold; margin-bottom: 0.5rem; color: var(--navy); }
-        .form-group input, .form-group textarea { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 4px; font-family: inherit; }
-        .btn-submit { background: var(--gold); color: var(--navy); border: none; padding: 0.75rem 1.5rem; font-weight: bold; border-radius: 4px; cursor: pointer; }
-        .btn-submit:hover { background: #a88550; }
-    </style>
+    <title>Contribute a Publication | South Sudan Digital Library</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <!-- PDF.js for Live Thumbnail Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
-<body>
+<body style="display: flex; flex-direction: column; min-height: 100vh; background-color: var(--ivory);">
+
+    <!-- Header -->
     <header class="site-header">
-        <a href="../index.html" class="brand">SSDL <span>South Sudan Digital Library</span></a>
+        <a href="/index.html" class="brand">
+            <img src="/assets/images/logo.png" alt="SSDL Logo">
+            <span>South Sudan Digital Library</span>
+        </a>
+        <!-- EMPTY NAV: Populated dynamically by main.js -->
+        <nav></nav>
     </header>
 
-    <div class="form-container">
-        <h2 style="font-family: Georgia, serif; color: var(--navy); margin-bottom: 1.5rem;">Add a Publication</h2>
+    <!-- Compact Page Header -->
+    <section class="page-header" style="background: var(--navy); padding: 2rem 1rem; text-align: center; border-bottom: 3px solid var(--gold);">
+        <div class="container">
+            <h1 style="color: var(--white); font-family: var(--font-heading); font-size: 1.8rem; margin-bottom: 0.2rem;">Contribute to the Archive</h1>
+            <p style="color: #a0aab0; font-size: 0.9rem; max-width: 500px; margin: 0 auto;">Submit your research or literature. All uploads are reviewed by moderators.</p>
+        </div>
+    </section>
+
+    <!-- Main Upload Area -->
+    <main class="container" style="padding: 2rem 1.5rem; flex: 1; display: flex; flex-direction: column; align-items: center;">
         
-        <!-- Notice the enctype="multipart/form-data" here. This is required for file uploads! -->
-        <form id="uploadForm" enctype="multipart/form-data">
-            <div class="form-group">
-                <label for="title">Book Title</label>
-                <input type="text" id="title" required placeholder="e.g. The History of Juba">
+        <div class="upload-layout">
+            
+            <!-- LEFT: Drag and Drop Zone -->
+            <div class="upload-left animate-in" style="animation-delay: 0.1s;">
+                <div class="drop-zone" id="dropZone">
+                    <input type="file" id="fileInput" accept=".pdf" hidden>
+                    
+                    <div class="drop-zone-content" id="dropZoneContent">
+                        <div class="icon-wrapper">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><polyline points="9 15 12 18 15 15"></polyline></svg>
+                        </div>
+                        <h3>Click or drag PDF here</h3>
+                        <p>Max file size: 50MB</p>
+                    </div>
+
+                    <!-- File Preview with Live PDF Thumbnail -->
+                    <div class="file-preview" id="filePreview" style="display: none;">
+                        <div class="file-thumbnail-container" id="fileThumbnailContainer">
+                            <div class="file-icon">PDF</div>
+                            <canvas id="pdfPreviewCanvas" style="display:none; width: 100%; height: 100%; object-fit: cover; border-radius: 4px;"></canvas>
+                        </div>
+                        <div class="file-info">
+                            <span id="fileName">document.pdf</span>
+                            <span id="fileSize">0 MB</span>
+                        </div>
+                        <button type="button" id="removeFile" class="remove-btn">✕</button>
+                    </div>
+                </div>
+
+                <!-- Upload Progress -->
+                <div class="progress-container" id="progressContainer" style="display: none;">
+                    <div class="progress-text">
+                        <span>Uploading securely...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="progressBar"></div>
+                    </div>
+                </div>
             </div>
-            <div class="form-group">
-                <label for="description">Short Description</label>
-                <textarea id="description" rows="4" required placeholder="What is this book about?"></textarea>
+
+            <!-- RIGHT: Metadata Form -->
+            <div class="upload-right animate-in" style="animation-delay: 0.2s;">
+                <form id="uploadForm">
+                    <h2 class="form-title">Publication Details</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="title">Document Title <span>*</span></label>
+                            <input type="text" id="title" class="form-control" placeholder="e.g., History of the Anyuak" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="author">Uploader / Creator Name <span>*</span></label>
+                            <input type="text" id="author" class="form-control" placeholder="e.g., Your Name or Institution" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Department <span>*</span></label>
+                        <select id="category" class="form-control" required>
+                            <option value="" disabled selected>Select a department...</option>
+                            <option value="1">Religion & Gospel</option>
+                            <option value="2">History & Heritage</option>
+                            <option value="3">Traditional Knowledge</option>
+                            <option value="4">Novels & Literature</option>
+                            <option value="5">Politics & Governance</option>
+                            <option value="6">Education & Research</option>
+                            <option value="7">Articles & Publications</option>
+                            <option value="8">Business & Economics</option>
+                            <option value="9">Law & Human Rights</option>
+                            <option value="10">Science & Technology</option>
+                            <option value="11">Languages & Linguistics</option>
+                            <option value="12">Agriculture & Development</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Abstract <span>*</span></label>
+                        <textarea id="description" class="form-control" rows="3" placeholder="Brief summary of the document..." maxlength="500" required></textarea>
+                        <div style="text-align: right; font-size: 0.7rem; color: var(--muted); margin-top: 0.2rem;">
+                            <span id="charCount">0</span> / 500 characters
+                        </div>
+                    </div>
+
+                    <div class="copyright-box">
+                        <input type="checkbox" id="copyright" required>
+                        <label for="copyright">
+                            I confirm that I own the rights to this document or have the legal authority to distribute it under an open-access license.
+                        </label>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn btn-submit">
+                        <span>Submit Publication</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </button>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- PREMIUM CONTENT: PROCESS & GUIDELINES -->
+        <div class="premium-info-section animate-in" style="animation-delay: 0.4s;">
+            
+            <!-- 3-Step Process -->
+            <div class="process-header">
+                <h2>What happens after you submit?</h2>
+                <p>Our editorial process ensures the integrity and legal compliance of every document in the archive.</p>
             </div>
             
-            <!-- New File Upload Input -->
-            <div class="form-group">
-                <label for="pdf">Upload PDF Book</label>
-                <input type="file" id="pdf" accept=".pdf" required style="padding: 0.5rem; background: var(--ivory);">
+            <div class="process-grid">
+                <div class="process-step">
+                    <div class="step-number">1</div>
+                    <h3>Upload & Metadata</h3>
+                    <p>You provide the PDF and accurate details. We ensure the file is secure and easily searchable.</p>
+                </div>
+                <div class="process-connector"></div>
+                <div class="process-step">
+                    <div class="step-number">2</div>
+                    <h3>Editorial Review</h3>
+                    <p>Our moderators verify the copyright clearance, document integrity, and metadata accuracy.</p>
+                </div>
+                <div class="process-connector"></div>
+                <div class="process-step">
+                    <div class="step-number">3</div>
+                    <h3>Published & Preserved</h3>
+                    <p>Once approved, your work is published to the global library and preserved for generations.</p>
+                </div>
             </div>
 
-            <button type="submit" class="btn-submit">Submit Publication</button>
-        </form>
-        <p id="statusMessage" style="margin-top: 1rem; font-weight: bold; display: none;"></p>
-    </div>
+            <!-- Guidelines & Support (Split Layout) -->
+            <div class="guidelines-grid">
+                <!-- Checklist -->
+                <div class="guideline-card">
+                    <h3>Submission Guidelines</h3>
+                    <ul class="check-list">
+                        <li><span>✔</span> File must be in PDF format (max 50MB).</li>
+                        <li><span>✔</span> Ensure the document is text-searchable (not just scanned images).</li>
+                        <li><span>✔</span> Provide a concise, descriptive abstract.</li>
+                        <li><span>✔</span> You must hold the rights or have permission to distribute.</li>
+                    </ul>
+                </div>
+                
+                <!-- Support -->
+                <div class="support-card">
+                    <div class="support-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    </div>
+                    <div>
+                        <h3>Need Assistance?</h3>
+                        <p>If you are an institution, elder, or author needing help digitizing or uploading your work, our team is here to assist.</p>
+                        <a href="mailto:submit@ssdl.org" class="btn" style="padding: 0.5rem 1rem; font-size: 0.8rem; margin-top: 0.5rem;">Contact Editorial Team</a>
+                    </div>
+                </div>
+            </div>
 
-    <script>
-    // Check if user is logged in immediately
-    const token = localStorage.getItem('ssdl_token');
-    if (!token) {
-        alert("You must be logged in to upload a publication.");
-        window.location.href = '../auth/login.html';
-    }
+        </div>
+    </main>
 
-    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const status = document.getElementById('statusMessage');
-        status.style.display = 'block';
-        status.style.color = 'var(--navy)';
-        status.textContent = 'Uploading PDF and saving data...';
+    <!-- Footer -->
+    <footer style="background: #0d1c23; padding: 1.5rem 0; text-align: center; border-top: 1px solid rgba(255,255,255,0.05);">
+        <div class="container">
+            <p style="color: #a0aab0; font-size: 0.75rem;">&copy; 2026 South Sudan Digital Library. All rights reserved.</p>
+        </div>
+    </footer>
 
-        const formData = new FormData();
-        formData.append('title', document.getElementById('title').value);
-        formData.append('description', document.getElementById('description').value);
-        
-        const pdfFile = document.getElementById('pdf').files[0];
-        if (pdfFile) {
-            formData.append('pdf', pdfFile);
-        }
-
-        try {
-            const response = await fetch('/api/publications', {
-                method: 'POST',
-                headers: {
-                    // Send the token to the backend!
-                    'Authorization': `Bearer ${token}`
-                },
-                body: formData 
-            });
-
-            const data = await response.json();
-
-            if (response.ok) {
-                status.style.color = 'green';
-                status.textContent = 'Success! Your book is pending admin approval.';
-                setTimeout(() => window.location.href = '../library.html', 2000);
-            } else {
-                status.style.color = 'red';
-                status.textContent = data.message || 'Failed to add publication.';
-            }
-        } catch (err) {
-            console.error(err);
-            status.style.color = 'red';
-            status.textContent = 'Server error.';
-        }
-    });
-</script>
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/upload.js"></script>
 </body>
 </html>

@@ -1,5 +1,112 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard | SSDL</title><link rel="stylesheet" href="../assets/css/style.css"></head>
-<body><main class="page"><p class="eyebrow">SSDL development scaffold</p><h1>Dashboard</h1><p>This page is a placeholder. Implement it during its assigned development phase.</p><a href="../index.html">Return to homepage</a></main></body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Submissions | SSDL</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body style="display: flex; flex-direction: column; min-height: 100vh; background-color: var(--ivory);">
+
+    <!-- Header -->
+    <header class="site-header">
+        <a href="/index.html" class="brand">
+            <img src="/assets/images/logo.png" alt="SSDL Logo">
+            <span>South Sudan Digital Library</span>
+        </a>
+        <nav></nav>
+    </header>
+
+    <!-- Page Hero -->
+    <div class="library-hero">
+        <div class="container">
+            <h1>My Submissions</h1>
+            <p>Track the status of your contributed publications.</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container" style="flex: 1; padding: 3rem 1.5rem;">
+        <div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <h2 style="font-family: var(--font-heading); color: var(--navy); margin: 0;">Upload History</h2>
+            <a href="/contributor/upload.html" class="btn">+ Upload New Publication</a>
+        </div>
+        
+        <!-- Premium Table Container -->
+        <div class="premium-table-container" style="background: white; border-radius: 8px; border: 1px solid var(--border); overflow-x: auto; box-shadow: 0 4px 15px rgba(0,0,0,0.02);">
+            <table class="premium-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="background: var(--ivory); border-bottom: 2px solid var(--border);">
+                        <th style="padding: 1rem 1.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--navy);">Title</th>
+                        <th style="padding: 1rem 1.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--navy);">Category</th>
+                        <th style="padding: 1rem 1.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--navy);">Date Uploaded</th>
+                        <th style="padding: 1rem 1.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--navy);">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="submissionsBody">
+                    <tr><td colspan="4" style="padding: 2rem; text-align: center; color: var(--muted);">Loading your submissions...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer style="margin-top: auto; padding: 2rem 0; background: var(--navy); text-align: center;">
+        <p style="color: #a0aab0; font-size: 0.75rem;">&copy; 2026 South Sudan Digital Library. Contributor Portal.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = localStorage.getItem('ssdl_token');
+            const tbody = document.getElementById('submissionsBody');
+
+            if (!token) {
+                window.location.href = '/auth/login.html';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/publications/my-submissions', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+
+                if (data.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="4" style="padding: 3rem; text-align: center;">
+                                <p style="color: var(--muted); margin-bottom: 1rem;">You have not uploaded any publications yet.</p>
+                                <a href="/contributor/upload.html" class="btn btn-outline">Start Contributing</a>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = data.map(book => {
+                    let badgeStyle = '';
+                    if (book.status === 'approved') badgeStyle = 'background: rgba(49, 91, 72, 0.1); color: var(--green); border: 1px solid rgba(49, 91, 72, 0.2);';
+                    if (book.status === 'pending') badgeStyle = 'background: rgba(240, 173, 78, 0.1); color: #d39e00; border: 1px solid rgba(240, 173, 78, 0.3);';
+                    if (book.status === 'rejected') badgeStyle = 'background: rgba(220, 53, 69, 0.1); color: #dc3545; border: 1px solid rgba(220, 53, 69, 0.2);';
+
+                    return `
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 1rem 1.5rem; font-weight: 600; color: var(--navy);">${book.title}</td>
+                            <td style="padding: 1rem 1.5rem; color: var(--muted);">${book.category_name || 'General'}</td>
+                            <td style="padding: 1rem 1.5rem; color: var(--muted);">${new Date(book.created_at).toLocaleDateString()}</td>
+                            <td style="padding: 1rem 1.5rem;">
+                                <span style="padding: 0.2rem 0.6rem; border-radius: 50px; font-size: 0.7rem; font-weight: 700; text-transform: capitalize; ${badgeStyle}">
+                                    ${book.status}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error(err);
+                tbody.innerHTML = '<tr><td colspan="4" style="padding: 2rem; text-align: center; color: red;">Error loading submissions.</td></tr>';
+            }
+        });
+    </script>
+    <script src="/assets/js/main.js"></script>
+</body>
 </html>

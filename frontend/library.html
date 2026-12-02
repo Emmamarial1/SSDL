@@ -3,47 +3,138 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Digital Library | SSDL</title>
-    <link rel="stylesheet" href="assets/css/style.css">
-    <style>
-        .library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem; padding: 3rem 8vw; }
-        .book-card { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-        .book-card h3 { margin: 0 0 1rem 0; color: var(--navy); font-family: Georgia, serif; }
-        .book-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.4; }
-        .btn-read { display: inline-block; padding: 0.5rem 1rem; background: var(--gold); color: var(--navy); text-decoration: none; border-radius: 4px; font-weight: bold; }
-    </style>
+    <title>Digital Library | South Sudan Digital Library</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
-<body>
+<body style="display: flex; flex-direction: column; min-height: 100vh; background-color: var(--ivory);">
+
+    <!-- Header -->
     <header class="site-header">
-        <a href="index.html" class="brand">SSDL <span>South Sudan Digital Library</span></a>
-        <nav>
-            <a href="library.html">Library</a>
-            <a href="index.html">Home</a>
-            <a href="contributor/upload.html">Add Publication</a>
-        </nav>
+        <a href="/index.html" class="brand">
+            <img src="/assets/images/logo.png" alt="SSDL Logo">
+            <span>South Sudan Digital Library</span>
+        </a>
+        <nav></nav>
     </header>
 
-    <div class="intro">
-        <h1 style="font-family: Georgia, serif; color: var(--navy);">Digital Library</h1>
-        <p>Browse our collection of preserved knowledge.</p>
-    </div>
+    <!-- Modern Library Hero -->
+    <section class="library-hero">
+        <div class="container">
+            <h1>Digital Library</h1>
+            <p>Discover, read, and preserve South Sudanese knowledge.</p>
+        </div>
+    </section>
 
-        <div class="intro">
-        <h1 style="font-family: Georgia, serif; color: var(--navy);">Digital Library</h1>
-        <p>Browse our collection of preserved knowledge.</p>
+    <!-- Main Layout -->
+    <div class="library-layout">
         
-        <!-- ADD THIS SEARCH BAR -->
-        <form id="searchForm" style="margin-top: 2rem; display: flex; gap: 1rem; max-width: 600px;">
-            <input type="text" id="searchInput" placeholder="Search by title or description..." style="flex: 1; padding: 0.75rem; border: 1px solid var(--border); border-radius: 4px; font-family: inherit;">
-            <button type="submit" style="padding: 0.75rem 1.5rem; background: var(--navy); color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Search</button>
-        </form>
+        <!-- Sidebar -->
+        <aside class="library-sidebar">
+            <details class="sidebar-details" open>
+                <summary class="sidebar-summary">
+                    <span>Filter by Category</span>
+                    <svg class="chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </summary>
+                <div class="sidebar-content">
+                    <h3>Categories</h3>
+                    <label><input type="checkbox" class="category-filter" value="1"> Religion &amp; Gospel <span class="filter-count">0</span></label>
+                    <label><input type="checkbox" class="category-filter" value="2"> History &amp; Heritage <span class="filter-count">0</span></label>
+                    <label><input type="checkbox" class="category-filter" value="3"> Traditional Knowledge <span class="filter-count">0</span></label>
+                    <label><input type="checkbox" class="category-filter" value="4"> Novels &amp; Literature <span class="filter-count">0</span></label>
+                    <label><input type="checkbox" class="category-filter" value="5"> Politics &amp; Governance <span class="filter-count">0</span></label>
+                    <label><input type="checkbox" class="category-filter" value="6"> Education &amp; Research <span class="filter-count">0</span></label>
+                    <label><input type="checkbox" class="category-filter" value="7"> Articles &amp; Publications <span class="filter-count">0</span></label>
+                    <label><input type="checkbox" class="category-filter" value="8"> Business &amp; Economics <span class="filter-count">0</span></label>
+                    <label><input type="checkbox" class="category-filter" value="9"> Law &amp; Human Rights <span class="filter-count">0</span></label>
+                    <label><input type="checkbox" class="category-filter" value="10"> Science &amp; Technology <span class="filter-count">0</span></label>
+                    <label><input type="checkbox" class="category-filter" value="11"> Languages &amp; Linguistics <span class="filter-count">0</span></label>
+                    <label><input type="checkbox" class="category-filter" value="12"> Agriculture &amp; Development <span class="filter-count">0</span></label>
+                    
+                    <button id="clearFilters" class="btn-clear" type="button">Clear All Filters</button>
+                </div>
+            </details>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="library-main">
+            
+            <form id="searchForm" class="premium-search-form" role="search">
+                <input type="search" id="searchInput" placeholder="Search by title, author, or keyword..." aria-label="Search the library">
+                <button type="submit">Search</button>
+            </form>
+
+            <div class="library-toolbar">
+                <span class="result-count" id="resultCount" aria-live="polite">Loading catalog...</span>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    <select class="sort-select" id="sortSelect" aria-label="Sort results">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="title">Title A–Z</option>
+                    </select>
+                    <div class="view-toggle" role="group" aria-label="View mode">
+                        <button id="gridViewBtn" class="active" type="button" aria-label="Grid view">Grid</button>
+                        <button id="listViewBtn" type="button" aria-label="List view">List</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="libraryGrid" class="compact-grid"></div>
+        </main>
     </div>
 
-    <div class="library-grid" id="libraryGrid">
-        <!-- Books will appear here via JavaScript -->
-    </div>
+    <!-- Uniform Premium Footer -->
+    <footer style="margin-top: auto; background: #0d1c23; border-top: 4px solid var(--gold); padding: 4rem 0 2rem;">
+        <div class="container">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; margin-bottom: 3rem; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 3rem;">
+                <div>
+                    <h3 style="font-family: var(--font-heading); color: var(--white); font-size: 1.8rem; margin-bottom: 0.5rem;">Stay informed.</h3>
+                    <p style="color: #a0aab0; font-size: 0.9rem;">Subscribe to receive updates on new historical archives, publications, and cultural heritage documents.</p>
+                </div>
+                <form style="display: flex; gap: 0.5rem; width: 100%;">
+                    <input type="email" placeholder="Enter your email address" style="flex: 1; padding: 0.8rem 1.2rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: var(--white); outline: none; font-family: var(--font-body);">
+                    <button type="button" class="btn" style="padding: 0.8rem 1.5rem;">Subscribe</button>
+                </form>
+            </div>
+            <div class="footer-grid" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem;">
+                <div class="footer-col">
+                    <a href="/index.html" class="footer-brand" style="display: inline-block; margin-bottom: 1rem;">
+                        <img src="/assets/images/logo.png" alt="SSDL Logo" style="height: 40px; filter: brightness(0) invert(1); opacity: 0.9;">
+                    </a>
+                    <p style="color: #a0aab0; font-size: 0.85rem; line-height: 1.7; max-width: 300px;">Preserving Knowledge. Connecting Generations. An independent initiative dedicated to securing South Sudan's intellectual and cultural heritage.</p>
+                </div>
+                <div class="footer-col">
+                    <h4 style="color: var(--white); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.2rem;">Explore</h4>
+                    <a href="/library.html" style="color: #a0aab0; font-size: 0.85rem; display: block; margin-bottom: 0.8rem; text-decoration: none;">Digital Library</a>
+                    <a href="/library.html" style="color: #a0aab0; font-size: 0.85rem; display: block; margin-bottom: 0.8rem; text-decoration: none;">Browse Categories</a>
+                    <a href="/reader-dashboard/index.html" style="color: #a0aab0; font-size: 0.85rem; display: block; margin-bottom: 0.8rem; text-decoration: none;">My Dashboard</a>
+                    <a href="/contributor/upload.html" style="color: #a0aab0; font-size: 0.85rem; display: block; margin-bottom: 0.8rem; text-decoration: none;">Contribute a Book</a>
+                </div>
+                <div class="footer-col">
+                    <h4 style="color: var(--white); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.2rem;">Resources</h4>
+                    <a href="/about.html" style="color: #a0aab0; font-size: 0.85rem; display: block; margin-bottom: 0.8rem; text-decoration: none;">About Us</a>
+                    <a href="#" style="color: #a0aab0; font-size: 0.85rem; display: block; margin-bottom: 0.8rem; text-decoration: none;">Copyright Policy</a>
+                    <a href="#" style="color: #a0aab0; font-size: 0.85rem; display: block; margin-bottom: 0.8rem; text-decoration: none;">Terms of Use</a>
+                </div>
+                <div class="footer-col">
+                    <h4 style="color: var(--white); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.2rem;">Contact</h4>
+                    <p style="color: #a0aab0; font-size: 0.85rem; margin-bottom: 0.5rem;">Juba, South Sudan</p>
+                    <p style="color: #a0aab0; font-size: 0.85rem; margin-bottom: 1.5rem;">info@ssdl.org</p>
+                    <div style="display: flex; gap: 1rem;">
+                        <a href="#" style="color: var(--gold);"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg></a>
+                        <a href="#" style="color: var(--gold);"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a>
+                    </div>
+                </div>
+            </div>
+            <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div style="color: #697477; font-size: 0.8rem;">&copy; 2026 South Sudan Digital Library (SSDL). All rights reserved.</div>
+                <div style="color: #697477; font-size: 0.8rem;">An independent knowledge preservation platform.</div>
+            </div>
+        </div>
+    </footer>
 
-    <!-- Load the library script -->
-    <script src="assets/js/library.js"></script>
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/library.js"></script>
 </body>
 </html>
