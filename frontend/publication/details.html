@@ -1,5 +1,328 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Details | SSDL</title><link rel="stylesheet" href="../assets/css/style.css"></head>
-<body><main class="page"><p class="eyebrow">SSDL development scaffold</p><h1>Details</h1><p>This page is a placeholder. Implement it during its assigned development phase.</p><a href="../index.html">Return to homepage</a></main></body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publication Details | South Sudan Digital Library</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        .details-hero {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--green) 100%);
+            padding: 5rem 0 8rem;
+            color: white;
+        }
+        .details-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 3rem;
+            max-width: 1200px;
+            margin: -6rem auto 4rem;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 10;
+        }
+        .detail-cover {
+            width: 100%;
+            aspect-ratio: 3/4;
+            background: var(--navy);
+            border-radius: 8px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid var(--white);
+        }
+        .detail-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top;
+        }
+        .detail-cover .placeholder-letter {
+            font-family: var(--font-heading);
+            font-size: 8rem;
+            color: rgba(255,255,255,0.1);
+        }
+        .detail-info {
+            background: var(--white);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            margin-top: 3rem;
+        }
+        .detail-category {
+            display: inline-block;
+            background: rgba(189, 154, 96, 0.15);
+            color: #a88550;
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+        .detail-info h1 {
+            font-family: var(--font-heading);
+            font-size: 2.2rem;
+            color: var(--navy);
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+        .detail-author {
+            font-size: 1.1rem;
+            color: var(--muted);
+            margin-bottom: 1.5rem;
+        }
+        .detail-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1.5rem;
+            padding: 1.5rem 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+        .meta-block h4 { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.3rem; }
+        .meta-block p { font-size: 1rem; font-weight: 700; color: var(--navy); margin: 0; }
+        .detail-description {
+            font-size: 0.95rem;
+            color: var(--ink);
+            line-height: 1.8;
+            margin-bottom: 2rem;
+        }
+        .detail-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .btn-large { padding: 0.9rem 1.8rem; font-size: 0.95rem; font-weight: 700; }
+        
+        /* Related Books Section */
+        .related-section {
+            max-width: 1200px;
+            margin: 0 auto 5rem;
+            padding: 0 2rem;
+        }
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        .related-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+        .related-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border-color: var(--gold);
+        }
+        .related-cover {
+            height: 160px;
+            background: linear-gradient(135deg, var(--navy) 0%, var(--green) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .related-cover span {
+            font-size: 3rem;
+            color: rgba(255,255,255,0.2);
+            font-family: var(--font-heading);
+        }
+        .related-details { padding: 1.2rem; }
+        .related-details h3 { font-size: 1rem; color: var(--navy); margin-bottom: 0.3rem; }
+        .related-details p { font-size: 0.8rem; color: var(--muted); margin: 0; }
+
+        @media (max-width: 900px) {
+            .details-layout { grid-template-columns: 1fr; margin-top: -4rem; }
+            .detail-cover { max-width: 250px; margin: 0 auto; }
+        }
+    </style>
+</head>
+<body style="display: flex; flex-direction: column; min-height: 100vh; background-color: var(--ivory);">
+
+    <header class="site-header">
+        <a href="/index.html" class="brand">
+            <img src="/assets/images/logo.png" alt="SSDL Logo">
+            <span>South Sudan Digital Library</span>
+        </a>
+        <nav></nav>
+    </header>
+
+    <div class="details-hero">
+        <div class="container" style="text-align: center;">
+            <a href="/library.html" style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.85rem;">&larr; Back to Library</a>
+        </div>
+    </div>
+
+    <main style="flex: 1;">
+        <div class="details-layout" id="detailsLayout">
+            <!-- Skeleton while loading -->
+            <div class="detail-cover"><div class="placeholder-letter">...</div></div>
+            <div class="detail-info">
+                <p style="color: var(--muted);">Loading publication details...</p>
+            </div>
+        </div>
+
+        <section class="related-section" id="relatedSection" style="display: none;">
+            <h2 style="font-family: var(--font-heading); color: var(--navy); margin-bottom: 1.5rem; font-size: 1.5rem;">More from this Department</h2>
+            <div class="related-grid" id="relatedGrid"></div>
+        </section>
+    </main>
+
+    <footer style="background: #0d1c23; padding: 2rem 0; text-align: center; border-top: 4px solid var(--gold); margin-top: auto;">
+        <div class="container">
+            <p style="color: #a0aab0; font-size: 0.8rem;">&copy; 2026 South Sudan Digital Library. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const token = localStorage.getItem('ssdl_token');
+        const urlParams = new URLSearchParams(window.location.search);
+        const bookId = urlParams.get('id');
+
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        function formatBytes(bytes) {
+            if (!bytes) return 'N/A';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        async function loadDetails() {
+            if (!bookId) {
+                window.location.href = '/library.html';
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/publications/${bookId}`);
+                if (!res.ok) throw new Error('Not found');
+                const book = await res.json();
+
+                document.title = `${book.title} | SSDL`;
+                const firstLetter = book.title.charAt(0).toUpperCase();
+
+                // Main details
+                document.getElementById('detailsLayout').innerHTML = `
+                    <div class="detail-cover" id="mainCover">
+                        ${book.file_path ? `<canvas id="mainCanvas" style="display:none;"></canvas><div class="placeholder-letter">${firstLetter}</div>` : `<div class="placeholder-letter">${firstLetter}</div>`}
+                    </div>
+                    <div class="detail-info">
+                        <span class="detail-category">${book.category_name || 'General'}</span>
+                        <h1>${book.title}</h1>
+                        <p class="detail-author">By <strong>${book.author || 'Unknown Author'}</strong></p>
+                        
+                        <div class="detail-meta-grid">
+                            <div class="meta-block">
+                                <h4>File Size</h4>
+                                <p>${formatBytes(book.file_size)}</p>
+                            </div>
+                            <div class="meta-block">
+                                <h4>Downloads</h4>
+                                <p>${book.download_count}</p>
+                            </div>
+                            <div class="meta-block">
+                                <h4>Format</h4>
+                                <p>PDF</p>
+                            </div>
+                            <div class="meta-block">
+                                <h4>Access</h4>
+                                <p>Open</p>
+                            </div>
+                        </div>
+
+                        <p class="detail-description">${book.description || 'No description provided for this publication.'}</p>
+
+                        <div class="detail-actions">
+                            <a href="/reader/read.html?id=${book.id}" class="btn btn-large">📖 Read Online</a>
+                            ${book.file_path ? `<button onclick="downloadBook()" class="btn btn-large btn-download">⬇ Download PDF</button>` : ''}
+                            ${token ? `<button onclick="saveFavorite()" class="btn btn-outline btn-large">♡ Save</button>` : ''}
+                        </div>
+                    </div>
+                `;
+
+                // Load PDF thumbnail
+                if (book.file_path) {
+                    generateCover(`/uploads/${book.file_path}`);
+                }
+
+                // Load Related Books
+                if (book.related && book.related.length > 0) {
+                    document.getElementById('relatedSection').style.display = 'block';
+                    document.getElementById('relatedGrid').innerHTML = book.related.map(r => `
+                        <a href="/publication/details.html?id=${r.id}" class="related-card">
+                            <div class="related-cover"><span>${r.title.charAt(0).toUpperCase()}</span></div>
+                            <div class="related-details">
+                                <h3>${r.title}</h3>
+                                <p>${r.author || 'Unknown'}</p>
+                            </div>
+                        </a>
+                    `).join('');
+                }
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById('detailsLayout').innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 4rem; color: var(--muted);">Publication not found.</p>';
+            }
+        }
+
+        async function generateCover(fileUrl) {
+            try {
+                const pdf = await pdfjsLib.getDocument(fileUrl).promise;
+                const page = await pdf.getPage(1);
+                const viewport = page.getViewport({ scale: 1.5 });
+                const canvas = document.getElementById('mainCanvas');
+                if (!canvas) return;
+                canvas.height = viewport.height;
+                canvas.width = viewport.width;
+                await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+
+                const img = document.createElement('img');
+                img.src = canvas.toDataURL();
+                const cover = document.getElementById('mainCover');
+                cover.innerHTML = '';
+                cover.appendChild(img);
+            } catch (err) { console.warn(err); }
+        }
+
+        async function downloadBook() {
+            try {
+                await fetch(`/api/publications/${bookId}/download`, { method: 'POST' });
+            } catch (err) { console.error(err); }
+            
+            const link = document.createElement('a');
+            link.href = `/api/publications/${bookId}`; // Just trigger
+            window.open(`/reader/read.html?id=${bookId}`, '_blank');
+        }
+
+        async function saveFavorite() {
+            try {
+                const res = await fetch('/api/favorites', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ publication_id: parseInt(bookId) })
+                });
+                if (res.ok) alert('❤️ Saved to your favourites!');
+                else alert('Could not save.');
+            } catch (err) { console.error(err); }
+        }
+
+        loadDetails();
+    </script>
+    <script src="/assets/js/main.js"></script>
+</body>
 </html>

@@ -125,13 +125,12 @@ async function loadLibrary() {
         }
 
         if (!data.length) {
-            grid.innerHTML = '<p class="empty-results">No publications match your search. Try removing a filter or searching a different term.</p>';
+            grid.innerHTML = '<p class="empty-results" style="grid-column: 1/-1; text-align: center; color: var(--muted); padding: 2rem;">No publications match your search.</p>';
             return;
         }
 
         grid.className = currentView === 'grid' ? 'compact-grid' : 'compact-grid compact-list-view';
 
-        // Render Cards
         grid.innerHTML = data.map((book, index) => {
             const id = escapeHtml(book.id);
             const title = escapeHtml(book.title || 'Untitled');
@@ -141,21 +140,29 @@ async function loadLibrary() {
             const firstLetter = (book.title || 'B').trim().charAt(0).toUpperCase() || 'B';
             const containerId = `thumb-container-${id}-${index}`;
 
-            // Only show the Save button if the user is logged in
             const saveBtn = (token && userStr) 
                 ? `<button type="button" onclick="saveFavorite(${Number(book.id)})" class="btn btn-secondary btn-outline">Save</button>` 
                 : '';
 
+            const downloadBtn = filePath 
+                ? `<button type="button" onclick="logDownload(${Number(book.id)}, '${filePath}')" class="btn btn-secondary btn-download">Download</button>` 
+                : '';
+
+            // UPDATED: Cover and Title now link to the Details Page
             return `
             <article class="compact-card">
-                <div class="compact-cover" id="${containerId}">
+                <a href="/publication/details.html?id=${id}" class="compact-cover" id="${containerId}" style="text-decoration: none;">
                     <span class="compact-badge">PDF</span>
                     ${category ? `<span class="compact-category">${category}</span>` : ''}
                     ${filePath ? `<canvas style="display:none;"></canvas>` : ''}
                     <div class="placeholder-letter">${escapeHtml(firstLetter)}</div>
-                </div>
+                </a>
                 <div class="compact-details">
-                    <h3 title="${title}">${title}</h3>
+                    <h3 title="${title}">
+                        <a href="/publication/details.html?id=${id}" style="color: inherit; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='inherit'">
+                            ${title}
+                        </a>
+                    </h3>
                     <div class="meta-badges">
                         <span class="meta-badge">💾 ${formatBytes(book.file_size)}</span>
                         <span class="meta-badge verified">✔ Verified</span>
@@ -165,7 +172,7 @@ async function loadLibrary() {
                     
                     <div class="compact-actions">
                         <a href="/reader/read.html?id=${id}" class="btn btn-primary-action">Read Online</a>
-                        ${filePath ? `<a href="/uploads/${filePath}" download class="btn btn-secondary btn-download">Download</a>` : ''}
+                        ${downloadBtn}
                         ${saveBtn}
                     </div>
                 </div>
@@ -203,7 +210,7 @@ async function loadLibrary() {
     } catch (err) {
         console.error(err);
         if (resultCount) resultCount.textContent = 'Error';
-        grid.innerHTML = '<p class="empty-results error">Could not load the library. Please try again.</p>';
+        grid.innerHTML = '<p style="color: #dc3545; text-align: center; grid-column: 1/-1;">Could not load the library. Please try again.</p>';
     }
 }
 
@@ -250,6 +257,24 @@ if (sortEl) sortEl.addEventListener('change', loadLibrary);
 const formEl = document.getElementById('searchForm');
 if (formEl) formEl.addEventListener('submit', e => { e.preventDefault(); loadLibrary(); });
 
+// --- Download Logger ---
+async function logDownload(id, filePath) {
+    try {
+        // 1. Wait for the database to record the download
+        await fetch(`/api/publications/${id}/download`, { method: 'POST' });
+    } catch (err) { 
+        console.error("Failed to log download", err); 
+    }
+    
+    // 2. Then trigger the actual file download
+    const link = document.createElement('a');
+    link.href = `/uploads/${filePath}`;
+    link.download = filePath;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
 // --- Save Favorite ---
 async function saveFavorite(id) {
     const token = localStorage.getItem('ssdl_token');
@@ -260,27 +285,21 @@ async function saveFavorite(id) {
         window.location.href = '/auth/login.html';
         return; 
     }
-    
-    const user = JSON.parse(userStr);
 
     try {
-        // Uses the dashboard toggle route we built
-        const res = await fetch('/api/dashboard/favorites/toggle', {
+        const res = await fetch('/api/favorites', {
             method: 'POST',
             headers: { 
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${token}`
             },
-            body: JSON.stringify({ userId: user.id, publicationId: id })
+            body: JSON.stringify({ publication_id: id })
         });
         
-        const data = await res.json();
-        
         if (res.ok) {
-            if (data.status === 'added') alert('❤️ Saved to your favourites!');
-            else alert('Removed from your favourites.');
+            alert('❤️ Saved to your favourites!');
         } else {
-            alert('Could not update favorites.');
+            alert('Could not save. Maybe it is already in your favorites?');
         }
     } catch (e) { 
         console.error(e); 

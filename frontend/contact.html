@@ -1,22 +1,363 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Contact | SSDL</title>
-  <link rel="stylesheet" href="assets/css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | South Sudan Digital Library</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <style>
+        /* Restored Background and Page Structure */
+        body {
+            background-color: var(--ivory);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        /* Compact Hero Background */
+        .contact-hero {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--green) 100%);
+            padding: 4rem 1.5rem 7rem;
+            text-align: center;
+            color: white;
+            border-bottom: 3px solid var(--gold);
+        }
+        .contact-hero h1 {
+            font-family: var(--font-heading);
+            font-size: 2.4rem;
+            margin-bottom: 0.5rem;
+            color: white;
+        }
+        .contact-hero p {
+            font-size: 1rem;
+            color: #d1d6d8;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Centered Overlapping Layout */
+        .contact-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 0 1.5rem;
+            margin-top: -4rem; /* Overlaps the hero */
+            margin-bottom: 3rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* The Premium Split Card */
+        .premium-contact-card {
+            display: flex;
+            width: 100%;
+            max-width: 1000px;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(20, 43, 53, 0.15);
+            overflow: hidden;
+            min-height: 480px;
+        }
+
+        /* Left Panel (Dark) */
+        .contact-info-panel {
+            background: linear-gradient(135deg, var(--navy) 0%, #0d1c23 100%);
+            color: white;
+            padding: 3rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .contact-info-panel::after {
+            content: '';
+            position: absolute;
+            top: -50px; right: -50px;
+            width: 200px; height: 200px;
+            background: rgba(189, 154, 96, 0.08);
+            border-radius: 50%;
+        }
+
+        .contact-info-panel h2 {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            color: var(--white);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .contact-info-panel p {
+            color: #a0aab0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 2.5rem;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .icon-box {
+            width: 45px;
+            height: 45px;
+            background: rgba(189, 154, 96, 0.15);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            flex-shrink: 0;
+        }
+
+        .info-text h4 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--gold);
+            margin: 0 0 0.2rem 0;
+        }
+        .info-text p {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--white);
+            margin: 0;
+        }
+
+        /* Right Panel (Form) */
+        .contact-form-panel {
+            padding: 3rem;
+            flex: 1.2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: var(--white);
+        }
+
+        .contact-form-panel h3 {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            color: var(--navy);
+            margin-bottom: 1.5rem;
+        }
+
+        .modern-form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .modern-form-group label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .modern-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--border);
+            padding: 0.5rem 0;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            color: var(--navy);
+            outline: none;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .modern-input:focus {
+            border-bottom-color: var(--gold);
+        }
+
+        .modern-input::placeholder {
+            color: #cbd5e1;
+        }
+
+        .btn-submit-premium {
+            background: linear-gradient(135deg, var(--gold) 0%, #a88550 100%);
+            color: var(--navy);
+            border: none;
+            padding: 0.9rem;
+            width: 100%;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            box-shadow: 0 8px 20px rgba(189, 154, 96, 0.2);
+        }
+
+        .btn-submit-premium:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(189, 154, 96, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .premium-contact-card { flex-direction: column; }
+            .contact-info-panel { padding: 2.5rem; }
+            .contact-form-panel { padding: 2.5rem; }
+            .contact-wrapper { margin-top: -2rem; }
+        }
+    </style>
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="index.html">SSDL <span>South Sudan Digital Library</span></a>
-    <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="library.html">Library</a><a href="categories.html">Departments</a><a href="about.html">About</a></nav>
-  </header>
-  <main class="page">
-    <p class="eyebrow">South Sudan Digital Library</p>
-    <h1>Contact</h1>
-    <p>This page is part of the initial project scaffold. Its content and functionality will be developed in the relevant roadmap phase.</p>
-  </main>
-  <footer><p>South Sudan Digital Library · Independent initiative</p></footer>
-  <script src="assets/js/main.js"></script>
+
+    <!-- Header -->
+    <header class="site-header">
+        <a href="/index.html" class="brand">
+            <img src="/assets/images/logo.png" alt="SSDL Logo">
+            <span>South Sudan Digital Library</span>
+        </a>
+        <nav></nav>
+    </header>
+
+    <!-- Restored Hero Background -->
+    <div class="contact-hero">
+        <h1>Get in Touch</h1>
+        <p>Have a question, a contribution, or need support? We'd love to hear from you.</p>
+    </div>
+
+    <!-- Main Content -->
+    <div class="contact-wrapper">
+        <div class="premium-contact-card">
+            
+            <!-- Left Side: Info -->
+            <div class="contact-info-panel">
+                <div>
+                    <h2>Let's preserve history, together.</h2>
+                    <p>Whether you have a question, want to contribute a document, or need support, our team is ready to assist you.</p>
+                </div>
+                
+                <div class="info-list">
+                    <div class="info-row">
+                        <div class="icon-box">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                        </div>
+                        <div class="info-text">
+                            <h4>Email Us</h4>
+                            <p>info@ssdl.org</p>
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="icon-box">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        </div>
+                        <div class="info-text">
+                            <h4>Location</h4>
+                            <p>Juba, South Sudan</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Form -->
+            <div class="contact-form-panel">
+                <h3>Send a Message</h3>
+                <form id="contactForm">
+                    <div class="modern-form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" class="modern-input" placeholder="e.g. John Deng" required>
+                    </div>
+                    
+                    <div class="modern-form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" class="modern-input" placeholder="you@institution.org" required>
+                    </div>
+
+                    <div class="modern-form-group">
+                        <label for="subject">Subject</label>
+                        <input type="text" id="subject" class="modern-input" placeholder="How can we help?" required>
+                    </div>
+
+                    <div class="modern-form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" class="modern-input" rows="3" placeholder="Write your message here..." required style="resize: none;"></textarea>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn-submit-premium">Send Message</button>
+                </form>
+                <p id="messageBox" style="text-align: center; margin-top: 1rem; font-size: 0.85rem; display: none; font-weight: 600;"></p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Restored Premium Footer -->
+    <footer style="background: #0d1c23; border-top: 4px solid var(--gold); padding: 2rem 0; margin-top: auto; text-align: center;">
+        <div class="container">
+            <p style="color: #a0aab0; font-size: 0.8rem;">&copy; 2026 South Sudan Digital Library. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="/assets/js/main.js"></script>
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const msg = document.getElementById('messageBox');
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const subject = document.getElementById('subject').value;
+            const message = document.getElementById('message').value;
+
+            btn.innerHTML = 'Sending...';
+            btn.disabled = true;
+            msg.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, subject, message })
+                });
+                const data = await res.json();
+
+                msg.style.display = 'block';
+                if (res.ok) {
+                    msg.style.color = 'var(--green)';
+                    msg.textContent = 'Message sent successfully!';
+                    document.getElementById('contactForm').reset();
+                    btn.innerHTML = 'Sent Successfully ✓';
+                    btn.style.background = 'var(--green)';
+                    btn.style.color = 'white';
+                    
+                    setTimeout(() => {
+                        btn.innerHTML = 'Send Message';
+                        btn.style.background = 'linear-gradient(135deg, var(--gold) 0%, #a88550 100%)';
+                        btn.style.color = 'var(--navy)';
+                        btn.disabled = false;
+                        msg.style.display = 'none';
+                    }, 4000);
+                } else {
+                    msg.style.color = '#dc3545';
+                    msg.textContent = data.message;
+                    btn.innerHTML = 'Send Message';
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                msg.style.display = 'block';
+                msg.style.color = '#dc3545';
+                msg.textContent = 'Network error. Try again.';
+                btn.innerHTML = 'Send Message';
+                btn.disabled = false;
+            }
+        });
+    </script>
 </body>
 </html>

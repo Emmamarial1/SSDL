@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Authenticating...</title>
+    <style>
+        body { background-color: #142B35; color: white; font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .spinner { border: 4px solid rgba(255,255,255,0.1); border-top: 4px solid #BD9A60; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto 20px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div style="text-align: center;">
+        <div class="spinner"></div>
+        <h2>Logging you in...</h2>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const token = urlParams.get('token');
+            const userStr = urlParams.get('user');
+
+            if (token && userStr) {
+                localStorage.setItem('ssdl_token', token);
+                localStorage.setItem('ssdl_user', decodeURIComponent(userStr));
+                window.location.href = '/index.html';
+            } else {
+                alert("Google login failed. Please try again.");
+                window.location.href = '/auth/login.html';
+            }
+        });
+    </script>
+</body>
+</html>

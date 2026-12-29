@@ -10,7 +10,7 @@ if (typeof pdfjsLib === 'undefined') {
 
 document.addEventListener('DOMContentLoaded', () => {
     
-    // --- 1. Dynamic Navigation (Role-Based Menus) ---
+    // --- 1. Dynamic Navigation ---
     const nav = document.querySelector('.site-header nav');
     const currentPath = window.location.pathname;
 
@@ -23,16 +23,17 @@ document.addEventListener('DOMContentLoaded', () => {
         
         if (token && userStr) {
             const user = JSON.parse(userStr);
-            const displayName = user.email ? user.email.split('@')[0] : 'User';
+            const displayName = user.name ? user.name.split(' ')[0] : (user.email ? user.email.split('@')[0] : 'User');
             
             // ==========================================
-            // ADMIN NAVIGATION (Clean & Focused)
+            // ADMIN NAVIGATION
             // ==========================================
             if (user.role === 'admin' || user.role === 'owner') {
                 nav.innerHTML = `
-                    <a href="/library.html" class="${isActive('library.html') ? 'active' : ''}">Public Library</a>
+                    <a href="/library.html" class="${isActive('library.html') ? 'active' : ''}">Library</a>
+                    <a href="/categories.html" class="${isActive('categories.html') ? 'active' : ''}">Categories</a>
+                    <a href="/contact.html" class="${isActive('contact.html') ? 'active' : ''}">Contact</a>
                     
-                    <!-- Single Admin Dropdown -->
                     <div class="dropdown">
                         <a href="#" class="dropdown-toggle ${isActive('admin') ? 'active' : ''}" style="color: var(--gold); font-weight: 700;">Admin Tools</a>
                         <div class="dropdown-content">
@@ -40,12 +41,14 @@ document.addEventListener('DOMContentLoaded', () => {
                             <a href="/admin/publications.html">All Publications</a>
                             <a href="/admin/users.html">Manage Users</a>
                             <a href="/admin/categories.html">Departments</a>
+                            <!-- NEW LINK ADDED HERE -->
+                            <a href="/admin/messages.html">Contact Inbox</a>
+                            <a href="/admin/reports.html">Reports & Analytics</a>
                         </div>
                     </div>
 
-                    <!-- User Profile & Logout -->
                     <div class="nav-user-profile" style="display: flex; align-items: center; gap: 1rem; margin-left: 1rem; border-left: 1px solid var(--border); padding-left: 1rem;">
-                        <span style="font-weight: 600; color: var(--navy);">👤 ${displayName}</span>
+                        <a href="/reader-dashboard/index.html" style="font-weight: 600; color: var(--navy); text-decoration: none;">👤 ${displayName}</a>
                         <a href="#" id="logoutBtn" style="color: var(--muted); font-weight: 500;">Logout</a>
                     </div>
                 `;
@@ -57,7 +60,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 nav.innerHTML = `
                     <a href="/index.html" class="${isHomePage ? 'active' : ''}">Home</a>
                     <a href="/library.html" class="${isActive('library.html') ? 'active' : ''}">Library</a>
+                    <a href="/categories.html" class="${isActive('categories.html') ? 'active' : ''}">Categories</a>
                     <a href="/about.html" class="${isActive('about.html') ? 'active' : ''}">About</a>
+                    <a href="/contact.html" class="${isActive('contact.html') ? 'active' : ''}">Contact</a>
                     <a href="/contributor/upload.html" class="${isActive('upload.html') ? 'active' : ''}">Contribute</a>
                     
                     <div class="nav-user-profile" style="display: flex; align-items: center; gap: 1rem; margin-left: 1rem; border-left: 1px solid var(--border); padding-left: 1rem;">
@@ -67,7 +72,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
             }
 
-            // Attach logout event
             document.getElementById('logoutBtn').addEventListener('click', (e) => {
                 e.preventDefault();
                 localStorage.removeItem('ssdl_token');
@@ -77,13 +81,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         } else {
             // ==========================================
-            // GUEST NAVIGATION (Not Logged In)
+            // GUEST NAVIGATION
             // ==========================================
             nav.innerHTML = `
                 <a href="/index.html" class="${isHomePage ? 'active' : ''}">Home</a>
                 <a href="/library.html" class="${isActive('library.html') ? 'active' : ''}">Library</a>
+                <a href="/categories.html" class="${isActive('categories.html') ? 'active' : ''}">Categories</a>
                 <a href="/about.html" class="${isActive('about.html') ? 'active' : ''}">About</a>
-                <a href="/contributor/upload.html" class="${isActive('upload.html') ? 'active' : ''}">Contribute</a>
+                <a href="/contact.html" class="${isActive('contact.html') ? 'active' : ''}">Contact</a>
                 <a href="/auth/login.html" class="${isActive('login.html') ? 'active' : ''}" style="color: var(--gold); font-weight: 600;">Login</a>
                 <a href="/auth/register.html" class="btn ${isActive('register.html') ? 'active' : ''}" style="padding: 0.4rem 1rem;">Register</a>
             `;
@@ -94,11 +99,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const header = document.querySelector('.site-header');
     if (header) {
         window.addEventListener('scroll', () => {
-            if (window.scrollY > 10) {
-                header.classList.add('scrolled');
-            } else {
-                header.classList.remove('scrolled');
-            }
+            if (window.scrollY > 10) header.classList.add('scrolled');
+            else header.classList.remove('scrolled');
         });
     }
 
@@ -113,11 +115,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }, { threshold: 0.1 });
-        
         revealElements.forEach(el => revealObserver.observe(el));
     }
 
-    // --- 4. Animated Counters (Stats Bar) ---
+    // --- 4. Animated Counters ---
     const counters = document.querySelectorAll('.counter');
     if (counters.length > 0) {
         const counterObserver = new IntersectionObserver((entries) => {
@@ -127,23 +128,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     const target = +counter.getAttribute('data-target');
                     const duration = 2000; 
                     const increment = target / (duration / 16); 
-                    
                     let current = 0;
                     const updateCounter = () => {
                         current += increment;
                         if (current < target) {
                             counter.innerText = Math.ceil(current);
                             requestAnimationFrame(updateCounter);
-                        } else {
-                            counter.innerText = target;
-                        }
+                        } else counter.innerText = target;
                     };
                     updateCounter();
                     counterObserver.unobserve(counter);
                 }
             });
         }, { threshold: 0.5 });
-
         counters.forEach(el => counterObserver.observe(el));
     }
 
@@ -161,37 +158,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 const recent = data.slice(0, 3);
                 
                 featuredGrid.innerHTML = recent.map((book, index) => {
-                    const id = book.id;
-                    const title = book.title || 'Untitled';
-                    const desc = book.description ? book.description.substring(0, 80) + '...' : 'No description available.';
-                    const cat = book.category_name || 'General';
-                    const filePath = book.file_path ? book.file_path : null;
-                    const firstLetter = title.charAt(0).toUpperCase();
-                    const containerId = `home-thumb-${id}-${index}`;
-
+                    const firstLetter = book.title ? book.title.charAt(0).toUpperCase() : 'B';
                     return `
                     <article class="book-card" style="padding: 0; overflow: hidden; display: flex; flex-direction: column;">
-                        <div class="compact-cover" id="${containerId}" style="height: 180px;">
+                        <div class="compact-cover" id="home-thumb-${book.id}-${index}" style="height: 180px;">
                             <span class="compact-badge">PDF</span>
-                            <span class="compact-category">${cat}</span>
-                            ${filePath ? `<canvas style="display:none;"></canvas>` : ''}
+                            <span class="compact-category">${book.category_name || 'General'}</span>
+                            ${book.file_path ? `<canvas style="display:none;"></canvas>` : ''}
                             <div class="placeholder-letter">${firstLetter}</div>
                         </div>
                         <div style="padding: 1.5rem; display: flex; flex-direction: column; flex-grow: 1;">
-                            <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy);">${title}</h3>
-                            <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 1.5rem; flex-grow: 1;">${desc}</p>
+                            <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy);">
+                                <a href="/publication/details.html?id=${book.id}" style="color: inherit; text-decoration: none;">${book.title}</a>
+                            </h3>
+                            <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 1.5rem; flex-grow: 1;">${book.description ? book.description.substring(0, 80) + '...' : 'No description.'}</p>
                             <div class="card-actions" style="margin-top: auto;">
-                                <a href="/reader/read.html?id=${id}" class="btn" style="width: 100%;">Read Now</a>
+                                <a href="/reader/read.html?id=${book.id}" class="btn" style="width: 100%;">Read Now</a>
                             </div>
                         </div>
                     </article>`;
                 }).join('');
 
-                // Generate Thumbnails for the homepage cards
                 recent.forEach((book, index) => {
-                    if (book.file_path) {
-                        generatePdfThumbnail(`home-thumb-${book.id}-${index}`, `/uploads/${book.file_path}`);
-                    }
+                    if (book.file_path) generatePdfThumbnail(`home-thumb-${book.id}-${index}`, `/uploads/${book.file_path}`);
                 });
             })
             .catch(err => {
@@ -201,7 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-// Helper for PDF Thumbnails (Homepage & other pages)
+// Helper for PDF Thumbnails
 async function generatePdfThumbnail(containerId, fileUrl) {
     const container = document.getElementById(containerId);
     if (!container || typeof pdfjsLib === 'undefined') return;
@@ -228,7 +217,5 @@ async function generatePdfThumbnail(containerId, fileUrl) {
         canvas.remove();
         if (placeholder) placeholder.remove();
         container.appendChild(img);
-    } catch (err) {
-        console.warn('Thumbnail failed:', fileUrl, err);
-    }
+    } catch (err) { console.warn('Thumbnail failed:', fileUrl, err); }
 }

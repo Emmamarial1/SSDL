@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Categories | SSDL Admin</title>
-    <link rel="stylesheet" href="../assets/css/style.css">
+    <title>Browse Categories | South Sudan Digital Library</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body style="display: flex; flex-direction: column; min-height: 100vh; background-color: var(--ivory);">
 
@@ -17,47 +17,171 @@
         <nav></nav>
     </header>
 
-    <!-- Admin Hero -->
-    <section class="dashboard-hero" style="padding: 2.5rem 0; border-bottom: 3px solid var(--gold);">
-        <div class="container" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
-            <div>
-                <span class="dashboard-eyebrow" style="color: var(--gold);">System Management</span>
-                <h1 style="font-family: var(--font-heading); color: white; font-size: 2rem; margin-bottom: 0.2rem;">Department Directory</h1>
-                <p style="color: #a0aab0;">Manage the categories and departments used across the library.</p>
-            </div>
-        </div>
-    </section>
+    <!-- Dramatic Hero -->
+    <div class="cat-hero">
+        <h1>Explore the Archive</h1>
+        <p>A comprehensive directory of our 12 specialized departments. Discover the depth of South Sudanese history, culture, science, and literature.</p>
+    </div>
 
-    <!-- Main Content -->
-    <main class="container" style="padding: 3rem 1.5rem; flex: 1;">
+    <!-- Editorial Grid -->
+    <main class="editorial-grid">
         
-        <!-- Add Category Card -->
-        <div class="settings-card animate-in" style="margin-bottom: 2rem; padding: 1.5rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
-            <div style="flex: 1; min-width: 250px;">
-                <h3 style="font-family: var(--font-heading); font-size: 1.1rem; color: var(--navy); margin-bottom: 0.2rem;">Add New Department</h3>
-                <p style="font-size: 0.8rem; color: var(--muted);">Create a new category for users to upload to.</p>
+        <!-- 1. Religion -->
+        <a href="/library.html?category=1" class="editorial-card" data-number="01">
+            <div class="cat-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
             </div>
-            <form id="addCategoryForm" style="display: flex; gap: 0.5rem; flex: 2; min-width: 300px;">
-                <input type="text" id="newCategoryName" class="form-control" placeholder="e.g., Environmental Studies" required style="flex: 1; padding: 0.6rem 1rem;">
-                <button type="submit" class="btn" style="padding: 0 1.5rem;">Add</button>
-            </form>
-        </div>
+            <h3 class="cat-title">Religion & Gospel</h3>
+            <p class="cat-desc">Theological texts, biblical studies, and the rich spiritual heritage of South Sudanese communities.</p>
+            <span class="cat-link">Browse &rarr;</span>
+        </a>
 
-        <!-- Categories Grid -->
-        <div id="categoriesGrid" class="compact-grid">
-            <p style="color: var(--muted); grid-column: 1/-1;">Loading categories...</p>
-        </div>
+        <!-- 2. History -->
+        <a href="/library.html?category=2" class="editorial-card" data-number="02">
+            <div class="cat-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </div>
+            <h3 class="cat-title">History & Heritage</h3>
+            <p class="cat-desc">Archives, historical documents, oral histories, and the records that define our national journey.</p>
+            <span class="cat-link">Browse &rarr;</span>
+        </a>
+
+        <!-- 3. Traditional Knowledge -->
+        <a href="/library.html?category=3" class="editorial-card" data-number="03">
+            <div class="cat-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"></path><path d="M12 6v6l4 2"></path></svg>
+            </div>
+            <h3 class="cat-title">Traditional Knowledge</h3>
+            <p class="cat-desc">Indigenous wisdom, traditional medicine, environmental stewardship, and cultural practices.</p>
+            <span class="cat-link">Browse &rarr;</span>
+        </a>
+
+        <!-- 4. Literature -->
+        <a href="/library.html?category=4" class="editorial-card" data-number="04">
+            <div class="cat-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            </div>
+            <h3 class="cat-title">Novels & Literature</h3>
+            <p class="cat-desc">Fiction, poetry, plays, and literary works from South Sudanese authors and storytellers.</p>
+            <span class="cat-link">Browse &rarr;</span>
+        </a>
+
+        <!-- 5. Politics -->
+        <a href="/library.html?category=5" class="editorial-card" data-number="05">
+            <div class="cat-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 10h18M3 7l9-4 9 4M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"></path></svg>
+            </div>
+            <h3 class="cat-title">Politics & Governance</h3>
+            <p class="cat-desc">Political science, public policy, peacebuilding, and the evolution of statecraft in South Sudan.</p>
+            <span class="cat-link">Browse &rarr;</span>
+        </a>
+
+        <!-- 6. Education -->
+        <a href="/library.html?category=6" class="editorial-card" data-number="06">
+            <div class="cat-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+            </div>
+            <h3 class="cat-title">Education & Research</h3>
+            <p class="cat-desc">Academic papers, theses, pedagogical materials, and educational research supporting the curriculum.</p>
+            <span class="cat-link">Browse &rarr;</span>
+        </a>
+
+        <!-- 7. Articles -->
+        <a href="/library.html?category=7" class="editorial-card" data-number="07">
+            <div class="cat-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            </div>
+            <h3 class="cat-title">Articles & Publications</h3>
+            <p class="cat-desc">Journals, newspaper articles, periodicals, and short-form publications.</p>
+            <span class="cat-link">Browse &rarr;</span>
+        </a>
+
+        <!-- 8. Business -->
+        <a href="/library.html?category=8" class="editorial-card" data-number="08">
+            <div class="cat-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            </div>
+            <h3 class="cat-title">Business & Economics</h3>
+            <p class="cat-desc">Commerce, trade, economic development, and entrepreneurship in South Sudan.</p>
+            <span class="cat-link">Browse &rarr;</span>
+        </a>
+
+        <!-- 9. Law -->
+        <a href="/library.html?category=9" class="editorial-card" data-number="09">
+            <div class="cat-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            </div>
+            <h3 class="cat-title">Law & Human Rights</h3>
+            <p class="cat-desc">Legal frameworks, constitutional studies, justice, and human rights advocacy documents.</p>
+            <span class="cat-link">Browse &rarr;</span>
+        </a>
+
+        <!-- 10. Science -->
+        <a href="/library.html?category=10" class="editorial-card" data-number="10">
+            <div class="cat-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31M14 2v7.31M8.5 2h7M14 9.3a6.5 6.5 0 1 1-4 0V2"></path><line x1="8.5" y1="2" x2="15.5" y2="2"></line></svg>
+            </div>
+            <h3 class="cat-title">Science & Technology</h3>
+            <p class="cat-desc">Research and publications in STEM fields, engineering, and technological innovation.</p>
+            <span class="cat-link">Browse &rarr;</span>
+        </a>
+
+        <!-- 11. Languages -->
+        <a href="/library.html?category=11" class="editorial-card" data-number="11">
+            <div class="cat-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+            </div>
+            <h3 class="cat-title">Languages & Linguistics</h3>
+            <p class="cat-desc">Dictionaries, grammar books, and studies on South Sudanese languages and dialects.</p>
+            <span class="cat-link">Browse &rarr;</span>
+        </a>
+
+        <!-- 12. Agriculture -->
+        <a href="/library.html?category=12" class="editorial-card" data-number="12">
+            <div class="cat-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            </div>
+            <h3 class="cat-title">Agriculture & Development</h3>
+            <p class="cat-desc">Farming practices, food security, sustainability, and rural development studies.</p>
+            <span class="cat-link">Browse &rarr;</span>
+        </a>
 
     </main>
 
     <!-- Footer -->
-    <footer style="background: #0d1c23; padding: 1.5rem 0; text-align: center; border-top: 1px solid rgba(255,255,255,0.05);">
+    <footer style="background: #0d1c23; border-top: 4px solid var(--gold); padding: 4rem 0 2rem; margin-top: auto;">
         <div class="container">
-            <p style="color: #a0aab0; font-size: 0.75rem;">&copy; 2026 South Sudan Digital Library. Admin System.</p>
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="/index.html" class="footer-brand">
+                        <img src="/assets/images/logo.png" alt="SSDL Logo">
+                    </a>
+                    <p>Preserving Knowledge. Connecting Generations. An independent initiative dedicated to securing South Sudan's intellectual and cultural heritage.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Explore</h4>
+                    <a href="/library.html">Digital Library</a>
+                    <a href="/categories.html">Browse Categories</a>
+                    <a href="/reader-dashboard/index.html">My Dashboard</a>
+                    <a href="/contributor/upload.html">Contribute a Book</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Resources</h4>
+                    <a href="/about.html">About Us</a>
+                    <a href="#">Copyright Policy</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact Us</h4>
+                    <p>Juba, South Sudan</p>
+                    <p>info@ssdl.org</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div>&copy; 2026 South Sudan Digital Library (SSDL). All rights reserved.</div>
+            </div>
         </div>
     </footer>
 
-    <script src="../assets/js/main.js"></script>
-    <script src="../assets/js/admin-categories.js"></script>
+    <script src="/assets/js/main.js"></script>
 </body>
 </html>

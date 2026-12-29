@@ -1,5 +1,135 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Users | SSDL</title><link rel="stylesheet" href="../assets/css/style.css"></head>
-<body><main class="page"><p class="eyebrow">SSDL development scaffold</p><h1>Users</h1><p>This page is a placeholder. Implement it during its assigned development phase.</p><a href="../index.html">Return to homepage</a></main></body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users | SSDL Admin</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body style="display: flex; flex-direction: column; min-height: 100vh; background-color: var(--ivory);">
+
+    <header class="site-header">
+        <a href="/index.html" class="brand">
+            <img src="/assets/images/logo.png" alt="SSDL Logo">
+            <span>South Sudan Digital Library</span>
+        </a>
+        <nav></nav>
+    </header>
+
+    <section class="dashboard-hero" style="padding: 2.5rem 0; border-bottom: 3px solid var(--gold); background: var(--navy);">
+        <div class="container">
+            <span class="dashboard-eyebrow" style="color: var(--gold); text-transform: uppercase; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em;">System Management</span>
+            <h1 style="font-family: var(--font-heading); color: white; font-size: 2rem; margin-bottom: 0.2rem;">User Directory</h1>
+            <p style="color: #a0aab0;">Manage roles, permissions, and access for all registered users.</p>
+        </div>
+    </section>
+
+    <main class="container" style="padding: 3rem 1.5rem; flex: 1;">
+        <div class="settings-card" style="padding: 0; overflow: hidden; background: white; border-radius: 8px; border: 1px solid var(--border);">
+            
+            <div style="padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-family: var(--font-heading); color: var(--navy); font-size: 1.2rem; margin: 0;">All Registered Users</h3>
+                <input type="text" id="searchInput" class="form-control" placeholder="Search by name or email..." style="width: 300px; font-size: 0.85rem;">
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="premium-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="background: var(--ivory); border-bottom: 2px solid var(--border);">
+                            <th style="padding: 1rem 1.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--navy);">User</th>
+                            <th style="padding: 1rem 1.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--navy);">Email</th>
+                            <th style="padding: 1rem 1.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--navy);">Role</th>
+                            <th style="padding: 1rem 1.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--navy); text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <tr><td colspan="4" style="padding: 2rem; text-align: center; color: var(--muted);">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer style="background: #0d1c23; padding: 1.5rem 0; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); margin-top: auto;">
+        <div class="container"><p style="color: #a0aab0; font-size: 0.75rem;">&copy; 2026 South Sudan Digital Library. Admin System.</p></div>
+    </footer>
+
+    <script src="/assets/js/main.js"></script>
+    <script>
+        const token = localStorage.getItem('ssdl_token');
+        const authHeaders = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+        const tbody = document.getElementById('usersTableBody');
+        const searchInput = document.getElementById('searchInput');
+        let allUsers = [];
+
+        async function loadUsers() {
+            try {
+                const res = await fetch('/api/admin/users', { headers: authHeaders });
+                allUsers = await res.json();
+                renderTable(allUsers);
+            } catch (err) { console.error(err); }
+        }
+
+        function renderTable(users) {
+            if (!users.length) {
+                tbody.innerHTML = '<tr><td colspan="4" style="padding: 2rem; text-align: center;">No users found.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = users.map(user => {
+                const initials = user.name ? user.name.substring(0, 2).toUpperCase() : user.email.substring(0, 2).toUpperCase();
+                return `
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 1rem 1.5rem;">
+                            <div style="display: flex; align-items: center; gap: 0.8rem;">
+                                <div style="width: 36px; height: 36px; background: var(--ivory); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; color: var(--navy);">${initials}</div>
+                                <div style="font-weight: 600; color: var(--navy);">${user.name || 'Unknown'}</div>
+                            </div>
+                        </td>
+                        <td style="padding: 1rem 1.5rem; color: var(--muted); font-size: 0.85rem;">${user.email}</td>
+                        <td style="padding: 1rem 1.5rem;">
+                            <select onchange="updateRole(${user.id}, this.value)" class="form-control" style="padding: 0.3rem; font-size: 0.75rem; width: auto; text-transform: capitalize;">
+                                <option value="reader" ${user.role === 'reader' ? 'selected' : ''}>Reader</option>
+                                <option value="contributor" ${user.role === 'contributor' ? 'selected' : ''}>Contributor</option>
+                                <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Admin</option>
+                            </select>
+                        </td>
+                        <td style="padding: 1rem 1.5rem; text-align: right;">
+                            <button onclick="deleteUser(${user.id}, '${user.email}')" class="btn btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.7rem;">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            renderTable(allUsers.filter(u => (u.name && u.name.toLowerCase().includes(term)) || u.email.toLowerCase().includes(term)));
+        });
+
+        async function updateRole(id, newRole) {
+            try {
+                const res = await fetch(`/api/admin/users/${id}/role`, {
+                    method: 'PUT',
+                    headers: authHeaders,
+                    body: JSON.stringify({ role: newRole })
+                });
+                if (res.ok) {
+                    const user = allUsers.find(u => u.id === id);
+                    if (user) user.role = newRole;
+                    alert('Role updated successfully');
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        async function deleteUser(id, email) {
+            if (!confirm(`Permanently delete user ${email}?`)) return;
+            try {
+                const res = await fetch(`/api/admin/users/${id}`, { method: 'DELETE', headers: authHeaders });
+                if (res.ok) { allUsers = allUsers.filter(u => u.id !== id); renderTable(allUsers); }
+            } catch (err) { console.error(err); }
+        }
+
+        loadUsers();
+    </script>
+</body>
 </html>

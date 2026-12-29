@@ -1,179 +1,201 @@
-if (typeof pdfjsLib !== 'undefined') {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+// Set the worker for PDF.js
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const urlParams = new URLSearchParams(window.location.search);
+const bookId = urlParams.get('id');
+
+if (!bookId) {
+    alert("No book selected.");
+    window.location.href = '/library.html';
 }
+
+// DOM Elements
+const pdfContainer = document.getElementById('pdfContainer');
+const loadingIndicator = document.getElementById('loadingIndicator');
+const docTitle = document.getElementById('docTitle');
+const toolbar = document.getElementById('toolbar');
+const downloadBtn = document.getElementById('downloadBtn');
+const pageNumInput = document.getElementById('pageNum');
+const pageCountSpan = document.getElementById('pageCount');
+const pageControls = document.getElementById('pageControls');
+const modeToggleBtn = document.getElementById('modeToggle');
 
 // State
 let pdfDoc = null;
-let pageNum = 1;
+let currentPage = 1;
 let scale = 1.5;
-let viewMode = 'page'; // 'page' or 'scroll'
-let pdfUrlGlobal = null;
+let viewMode = 'single'; 
+let rendering = false;
 
-// DOM Elements
-const container = document.getElementById('pdfContainer');
-const loadingIndicator = document.getElementById('loadingIndicator');
-const toolbar = document.getElementById('toolbar');
-const pageNumEl = document.getElementById('pageNum');
-const pageCountEl = document.getElementById('pageCount');
-const docTitle = document.getElementById('docTitle');
-const downloadBtn = document.getElementById('downloadBtn');
-const modeToggle = document.getElementById('modeToggle');
-const pageControls = document.getElementById('pageControls');
-
-// Intersection Observer for Scroll Mode (Lazy Loading)
-let scrollObserver = null;
-function setupScrollObserver() {
-    if (scrollObserver) scrollObserver.disconnect();
-    scrollObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const canvas = entry.target;
-                const pageNumber = parseInt(canvas.dataset.page);
-                if (!canvas.dataset.rendered) {
-                    renderPageToCanvas(pageNumber, canvas, scale);
-                    canvas.dataset.rendered = 'true';
-                }
-                // Update page indicator based on what's on screen
-                if (viewMode === 'scroll') {
-                    pageNumEl.value = pageNumber;
-                }
-            }
-        });
-    }, { root: document.getElementById('readerMain'), rootMargin: '200px' });
-}
-
-// --- Core Rendering ---
-async function renderPageToCanvas(num, canvas, currentScale) {
+// --- Initialization ---
+async function init() {
     try {
-        const page = await pdfDoc.getPage(num);
-        const viewport = page.getViewport({ scale: currentScale });
-        
-        // Use a higher DPI for sharper text
-        const outputScale = window.devicePixelRatio || 1;
-        canvas.width = Math.floor(viewport.width * outputScale);
-        canvas.height = Math.floor(viewport.height * outputScale);
-        canvas.style.width = Math.floor(viewport.width) + "px";
-        canvas.style.height = Math.floor(viewport.height) + "px";
+        const response = await fetch(`/api/publications/${bookId}`);
+        const book = await response.json();
 
-        const transform = outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null;
-        const renderContext = {
-            canvasContext: canvas.getContext('2d'),
-            transform: transform,
-            viewport: viewport
-        };
-        await page.render(renderContext).promise;
+        if (!response.ok) throw new Error(book.message);
+        
+        docTitle.textContent = book.title;
+        
+        if (!book.file_path) {
+            loadingIndicator.innerHTML = "<p>No PDF attached to this publication.</p>";
+            return;
+        }
+
+        const pdfUrl = `/uploads/${book.file_path}`;
+        downloadBtn.href = pdfUrl;
+        downloadBtn.setAttribute('download', `${book.title}.pdf`);
+
+        const loadingTask = pdfjsLib.getDocument(pdfUrl);
+        pdfDoc = await loadingTask.promise;
+        
+        pageCountSpan.textContent = pdfDoc.numPages;
+        pageNumInput.max = pdfDoc.numPages;
+        
+        loadingIndicator.style.display = 'none';
+        toolbar.style.display = 'flex';
+
+        renderView();
+        
+        // Log reading history
+        trackReadingHistory();
+
     } catch (err) {
-        console.error("Error rendering page " + num, err);
+        console.error(err);
+        loadingIndicator.innerHTML = "<p>Error loading publication. It may have been removed.</p>";
     }
 }
 
-async function renderCurrentView() {
-    container.innerHTML = '';
+// --- Main Render Logic ---
+async function renderView() {
+    if (!pdfDoc || rendering) return;
+    rendering = true;
     
-    if (viewMode === 'page') {
-        container.className = 'pdf-container single-page-mode';
+    pdfContainer.innerHTML = '';
+    
+    if (viewMode === 'single') {
         pageControls.style.display = 'flex';
-        modeToggle.textContent = 'Scroll';
+        modeToggleBtn.textContent = 'Scroll Mode';
+        modeToggleBtn.classList.remove('active');
+        await renderSinglePage(currentPage);
+    } else {
+        pageControls.style.display = 'none';
+        modeToggleBtn.textContent = 'Single Page';
+        modeToggleBtn.classList.add('active');
+        await renderAllPages();
+    }
+    
+    rendering = false;
+}
+
+// --- Render Single Page ---
+async function renderSinglePage(num) {
+    const page = await pdfDoc.getPage(num);
+    const viewport = page.getViewport({ scale: scale });
+    
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.height = viewport.height;
+    canvas.width = viewport.width;
+    
+    pdfContainer.appendChild(canvas);
+
+    const renderContext = {
+        canvasContext: ctx,
+        viewport: viewport
+    };
+
+    await page.render(renderContext).promise;
+    pageNumInput.value = num;
+    
+    document.getElementById('readerMain').scrollTop = 0;
+}
+
+// --- Render All Pages (Scroll Mode) ---
+async function renderAllPages() {
+    for (let i = 1; i <= pdfDoc.numPages; i++) {
+        const page = await pdfDoc.getPage(i);
+        const viewport = page.getViewport({ scale: scale });
         
         const canvas = document.createElement('canvas');
-        canvas.className = 'pdf-page-canvas';
-        container.appendChild(canvas);
-        await renderPageToCanvas(pageNum, canvas, scale);
+        const ctx = canvas.getContext('2d');
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
         
-    } else {
-        container.className = 'pdf-container scroll-mode';
-        pageControls.style.display = 'none';
-        modeToggle.textContent = 'Page';
-        setupScrollObserver();
+        const pageWrapper = document.createElement('div');
+        pageWrapper.appendChild(canvas);
+        pdfContainer.appendChild(pageWrapper);
 
-        for (let i = 1; i <= pdfDoc.numPages; i++) {
-            const canvas = document.createElement('canvas');
-            canvas.className = 'pdf-page-canvas';
-            canvas.dataset.page = i;
-            canvas.style.marginBottom = '1rem';
-            container.appendChild(canvas);
-            scrollObserver.observe(canvas);
-        }
+        const renderContext = {
+            canvasContext: ctx,
+            viewport: viewport
+        };
+        
+        await page.render(renderContext).promise;
     }
 }
 
-// --- Controls Logic ---
+// --- Event Listeners ---
+
+modeToggleBtn.addEventListener('click', () => {
+    viewMode = viewMode === 'single' ? 'scroll' : 'single';
+    renderView();
+});
+
 document.getElementById('prevPage').addEventListener('click', () => {
-    if (pageNum <= 1) return;
-    pageNum--;
-    renderCurrentView();
+    if (currentPage > 1) {
+        currentPage--;
+        renderSinglePage(currentPage);
+    }
 });
 
 document.getElementById('nextPage').addEventListener('click', () => {
-    if (pageNum >= pdfDoc.numPages) return;
-    pageNum++;
-    renderCurrentView();
+    if (currentPage < pdfDoc.numPages) {
+        currentPage++;
+        renderSinglePage(currentPage);
+    }
 });
 
-pageNumEl.addEventListener('change', (e) => {
+pageNumInput.addEventListener('change', (e) => {
     let val = parseInt(e.target.value);
     if (val >= 1 && val <= pdfDoc.numPages) {
-        pageNum = val;
-        renderCurrentView();
+        currentPage = val;
+        renderSinglePage(currentPage);
     } else {
-        e.target.value = pageNum;
+        pageNumInput.value = currentPage;
     }
 });
 
 document.getElementById('zoomIn').addEventListener('click', () => {
     scale += 0.25;
-    renderCurrentView();
+    renderView();
 });
 
 document.getElementById('zoomOut').addEventListener('click', () => {
-    if (scale <= 0.75) return;
-    scale -= 0.25;
-    renderCurrentView();
-});
-
-modeToggle.addEventListener('click', () => {
-    viewMode = viewMode === 'page' ? 'scroll' : 'page';
-    // When switching to page mode from scroll, try to keep the current visible page
-    renderCurrentView();
-});
-
-// --- Initialization ---
-document.addEventListener('DOMContentLoaded', async () => {
-    const params = new URLSearchParams(window.location.search);
-    const bookId = params.get('id');
-    
-    if (!bookId) {
-        docTitle.textContent = "Error: No document ID.";
-        loadingIndicator.style.display = 'none';
-        return;
+    if (scale > 0.5) {
+        scale -= 0.25;
+        renderView();
     }
+});
+
+// --- Log Reading History Function ---
+async function trackReadingHistory() {
+    const token = localStorage.getItem('ssdl_token');
+    if (!token) return; // Only track if logged in
 
     try {
-        const response = await fetch('/api/publications');
-        const data = await response.json();
-        const book = data.find(b => b.id == bookId);
-        
-        if (!book || !book.file_path) {
-            docTitle.textContent = "Document not found.";
-            loadingIndicator.style.display = 'none';
-            return;
-        }
-
-        docTitle.textContent = book.title;
-        downloadBtn.href = `/uploads/${book.file_path}`;
-        pdfUrlGlobal = `/uploads/${book.file_path}`;
-        
-        pdfjsLib.getDocument(pdfUrlGlobal).promise.then(function(pdfDoc_) {
-            pdfDoc = pdfDoc_;
-            pageCountEl.textContent = pdfDoc.numPages;
-            loadingIndicator.style.display = 'none';
-            toolbar.style.display = 'flex';
-            
-            // Start in Page Mode
-            renderCurrentView();
+        await fetch('/api/history', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ publication_id: bookId })
         });
     } catch (err) {
-        console.error(err);
-        loadingIndicator.innerHTML = "<p style='color:#ff6b6b'>Network Error.</p>";
+        console.warn("Could not save reading history", err);
     }
-});
+}
+
+// Start app
+init();

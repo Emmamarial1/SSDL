@@ -7,12 +7,14 @@ const getDashboardStats = async (req, res) => {
         const totalPublications = await db.query('SELECT COUNT(*) FROM publications');
         const pendingPublications = await db.query("SELECT COUNT(*) FROM publications WHERE status = 'pending'");
         const approvedPublications = await db.query("SELECT COUNT(*) FROM publications WHERE status = 'approved'");
+        const unreadMessages = await db.query("SELECT COUNT(*) FROM contact_messages WHERE is_read = false");
 
         res.json({
             totalUsers: parseInt(totalUsers.rows[0].count),
             totalPublications: parseInt(totalPublications.rows[0].count),
             pendingPublications: parseInt(pendingPublications.rows[0].count),
-            approvedPublications: parseInt(approvedPublications.rows[0].count)
+            approvedPublications: parseInt(approvedPublications.rows[0].count),
+            unreadMessages: parseInt(unreadMessages.rows[0].count)
         });
     } catch (err) {
         console.error(err);
@@ -20,7 +22,7 @@ const getDashboardStats = async (req, res) => {
     }
 };
 
-// 2. Get all publications that need review
+// 2. Get Pending Publications
 const getPendingPublications = async (req, res) => {
     try {
         const result = await db.query(
@@ -39,7 +41,7 @@ const getPendingPublications = async (req, res) => {
     }
 };
 
-// 3. Update publication status (Approve / Reject)
+// 3. Update Publication Status
 const updateStatus = async (req, res) => {
     try {
         const { id } = req.params;
@@ -65,10 +67,10 @@ const updateStatus = async (req, res) => {
     }
 };
 
-// 4. Get all users
+// 4. Get All Users
 const getAllUsers = async (req, res) => {
     try {
-        const result = await db.query('SELECT id, email, role, created_at FROM users ORDER BY created_at DESC');
+        const result = await db.query('SELECT id, name, email, role, created_at FROM users ORDER BY created_at DESC');
         res.json(result.rows);
     } catch (err) {
         console.error(err);
@@ -76,7 +78,7 @@ const getAllUsers = async (req, res) => {
     }
 };
 
-// 5. Update a user's role
+// 5. Update User Role
 const updateUserRole = async (req, res) => {
     try {
         const { id } = req.params;
@@ -87,7 +89,7 @@ const updateUserRole = async (req, res) => {
         }
 
         const result = await db.query(
-            'UPDATE users SET role = $1 WHERE id = $2 RETURNING id, email, role',
+            'UPDATE users SET role = $1 WHERE id = $2 RETURNING id, name, email, role',
             [role, id]
         );
 
@@ -100,7 +102,7 @@ const updateUserRole = async (req, res) => {
     }
 };
 
-// 6. Delete a user
+// 6. Delete User
 const deleteUser = async (req, res) => {
     try {
         const { id } = req.params;
@@ -112,7 +114,7 @@ const deleteUser = async (req, res) => {
     }
 };
 
-// 7. Get ALL publications (for master table)
+// 7. Get All Publications (Master Table)
 const getAllPublications = async (req, res) => {
     try {
         const result = await db.query(
@@ -130,7 +132,7 @@ const getAllPublications = async (req, res) => {
     }
 };
 
-// 8. Delete a publication
+// 8. Delete Publication
 const deletePublication = async (req, res) => {
     try {
         const { id } = req.params;
@@ -142,7 +144,7 @@ const deletePublication = async (req, res) => {
     }
 };
 
-// 9. Get all categories (Admin view with publication count)
+// 9. Get All Categories (Admin View)
 const getAllCategoriesAdmin = async (req, res) => {
     try {
         const result = await db.query(`
@@ -159,17 +161,14 @@ const getAllCategoriesAdmin = async (req, res) => {
     }
 };
 
-// 10. Add a new category
+// 10. Create Category
 const createCategory = async (req, res) => {
     try {
         const { name, description } = req.body;
-        
-        // Check if category exists
         const existing = await db.query('SELECT * FROM categories WHERE name = $1', [name]);
         if (existing.rows.length > 0) {
             return res.status(400).json({ message: 'Category already exists' });
         }
-
         const result = await db.query(
             'INSERT INTO categories (name, description) VALUES ($1, $2) RETURNING *',
             [name, description]
@@ -181,7 +180,7 @@ const createCategory = async (req, res) => {
     }
 };
 
-// 11. Delete a category
+// 11. Delete Category
 const deleteCategory = async (req, res) => {
     try {
         const { id } = req.params;
@@ -189,10 +188,86 @@ const deleteCategory = async (req, res) => {
         res.json({ message: 'Category deleted successfully' });
     } catch (err) {
         console.error(err);
-        res.status(500).json({ message: 'Cannot delete category. It may be in use by publications.' });
+        res.status(500).json({ message: 'Cannot delete category. It may be in use.' });
     }
 };
 
+// 12. Get Analytics Data
+const getAnalytics = async (req, res) => {
+    try {
+        const totalDownloads = await db.query('SELECT COUNT(*) FROM download_events');
+        const totalUsers = await db.query('SELECT COUNT(*) FROM users');
+        const totalPublications = await db.query('SELECT COUNT(*) FROM publications');
+
+        const topBooks = await db.query(`
+            SELECT p.title, COUNT(d.id) as download_count
+            FROM download_events d JOIN publications p ON d.publication_id = p.id
+            GROUP BY p.id, p.title ORDER BY download_count DESC LIMIT 5
+        `);
+
+        const recentDownloads = await db.query(`
+            WITH date_series AS (
+                SELECT generate_series(CURRENT_DATE - INTERVAL '6 days', CURRENT_DATE, '1 day'::interval)::date AS date
+            )
+            SELECT ds.date, COALESCE(COUNT(d.id), 0) as count
+            FROM date_series ds LEFT JOIN download_events d ON ds.date = DATE(d.downloaded_at)
+            GROUP BY ds.date ORDER BY ds.date ASC
+        `);
+
+        const categoryStats = await db.query(`
+            SELECT c.name, COUNT(d.id) as download_count
+            FROM categories c JOIN publications p ON c.id = p.category_id JOIN download_events d ON p.id = d.publication_id
+            GROUP BY c.id, c.name ORDER BY download_count DESC LIMIT 5
+        `);
+
+        res.json({
+            totalDownloads: parseInt(totalDownloads.rows[0].count),
+            totalUsers: parseInt(totalUsers.rows[0].count),
+            totalPublications: parseInt(totalPublications.rows[0].count),
+            topBooks: topBooks.rows,
+            recentDownloads: recentDownloads.rows,
+            categoryStats: categoryStats.rows
+        });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Error fetching analytics' });
+    }
+};
+
+// 13. Get Contact Messages
+const getMessages = async (req, res) => {
+    try {
+        const result = await db.query('SELECT * FROM contact_messages ORDER BY created_at DESC');
+        res.json(result.rows);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Error fetching messages' });
+    }
+};
+
+// 14. Mark Message as Read
+const markMessageRead = async (req, res) => {
+    try {
+        await db.query('UPDATE contact_messages SET is_read = true WHERE id = $1', [req.params.id]);
+        res.json({ message: 'Marked as read' });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Error marking message as read' });
+    }
+};
+
+// 15. Delete Message
+const deleteMessage = async (req, res) => {
+    try {
+        await db.query('DELETE FROM contact_messages WHERE id = $1', [req.params.id]);
+        res.json({ message: 'Message deleted' });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Error deleting message' });
+    }
+};
+
+// Export all functions
 module.exports = { 
     getDashboardStats, 
     getPendingPublications, 
@@ -204,5 +279,9 @@ module.exports = {
     deletePublication,
     getAllCategoriesAdmin,
     createCategory,
-    deleteCategory
+    deleteCategory,
+    getAnalytics,
+    getMessages,
+    markMessageRead,
+    deleteMessage
 };

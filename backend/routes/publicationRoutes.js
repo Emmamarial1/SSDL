@@ -42,6 +42,9 @@ router.post('/upload', verifyToken, upload.single('file'), publicationController
 // Get logged-in user's submissions
 router.get('/my-submissions', verifyToken, publicationController.getMySubmissions);
 
+// Log Download Route (NEW: For Analytics tracking)
+router.post('/:id/download', publicationController.logDownload);
+
 // Public Routes
 router.get('/', publicationController.getPublications);
 router.get('/categories/all', publicationController.getCategories);

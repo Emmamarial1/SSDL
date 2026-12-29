@@ -5,10 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Dashboard | South Sudan Digital Library</title>
     <link rel="stylesheet" href="/assets/css/style.css">
+    <style>
+        .dashboard-tabs { display: flex; justify-content: center; gap: 1rem; margin-top: -1.5rem; margin-bottom: 3rem; position: relative; z-index: 10; flex-wrap: wrap; }
+        .tab-btn { background: var(--white); border: 1px solid var(--border); padding: 0.8rem 1.5rem; border-radius: 50px; font-family: var(--font-body); font-size: 0.9rem; font-weight: 600; color: var(--muted); cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .tab-btn:hover { color: var(--navy); border-color: var(--gold); }
+        .tab-btn.active { background: var(--navy); color: var(--white); border-color: var(--navy); box-shadow: 0 6px 15px rgba(20, 43, 53, 0.2); }
+        .tab-content { display: none; animation: fadeIn 0.4s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .empty-state-card { text-align: center; padding: 5rem 2rem; background: var(--white); border: 2px dashed var(--border); border-radius: 12px; max-width: 600px; margin: 0 auto; }
+        .empty-state-card svg { color: var(--gold); margin-bottom: 1.5rem; }
+    </style>
 </head>
 <body style="display: flex; flex-direction: column; min-height: 100vh; background-color: var(--ivory);">
 
-    <!-- Header (Populated by main.js) -->
+    <!-- Header -->
     <header class="site-header">
         <a href="/index.html" class="brand">
             <img src="/assets/images/logo.png" alt="SSDL Logo">
@@ -18,124 +29,374 @@
     </header>
 
     <!-- Dashboard Hero -->
-    <section class="dashboard-hero">
-        <div class="container dashboard-hero-container">
-            <!-- Left: Welcome Text -->
-            <div class="dashboard-welcome">
-                <span class="dashboard-eyebrow">Reader Dashboard</span>
-                <h1 id="welcomeName">Welcome back.</h1>
-                <p>Manage your contributed publications, saved archives, and account details.</p>
+    <section class="dashboard-hero" style="padding: 3rem 0; border-bottom: 3px solid var(--gold); background: var(--navy);">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 2rem;">
+            <div>
+                <span class="dashboard-eyebrow" style="color: var(--gold); text-transform: uppercase; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em;">Reader Dashboard</span>
+                <h1 id="welcomeMessage" style="font-family: var(--font-heading); color: white; font-size: 2.5rem; margin-bottom: 0.5rem;">Welcome back.</h1>
+                <p style="color: #a0aab0;">Manage your contributed publications, saved archives, and account details.</p>
             </div>
-
-            <!-- Right: User Profile Card -->
-            <div class="dashboard-profile-card animate-in">
-                <div class="profile-avatar" id="userAvatar">U</div>
-                <div class="profile-info">
-                    <h3 id="profileDisplayName">Loading...</h3>
-                    <span class="role-badge" id="profileRoleBadge">Contributor</span>
+            
+            <!-- User Info Box -->
+            <div style="display: flex; align-items: center; gap: 1.5rem; background: rgba(255,255,255,0.05); padding: 1rem 1.5rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                <div style="width: 60px; height: 60px; background: var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-heading); font-size: 1.5rem; color: var(--navy); font-weight: bold;" id="userAvatar">U</div>
+                <div>
+                    <h3 style="color: white; margin: 0; font-family: var(--font-body); font-size: 1.1rem;" id="userName">User</h3>
+                    <span style="background: var(--green); color: white; padding: 0.1rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: bold; text-transform: capitalize;" id="userRole">Reader</span>
                 </div>
-                <a href="/contributor/upload.html" class="btn btn-upload">+ New Upload</a>
+                <a href="/contributor/upload.html" class="btn" style="margin-left: 1rem; padding: 0.6rem 1rem;">+ New Upload</a>
             </div>
         </div>
     </section>
 
-    <!-- Dashboard Main -->
-    <main class="container" style="padding: 2rem 1.5rem 4rem; flex: 1;">
+    <!-- Main Content -->
+    <main class="container" style="flex: 1; padding-bottom: 5rem;">
         
-        <!-- Sleek Segmented Tabs -->
-        <div class="dashboard-tabs-wrapper">
-            <div class="dashboard-tabs">
-                <button class="tab-btn active" data-target="uploads-tab">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                    My Uploads
-                </button>
-                <button class="tab-btn" data-target="favorites-tab">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
-                    Saved Favorites
-                </button>
-                <button class="tab-btn" data-target="account-tab">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    Account Settings
-                </button>
+        <!-- Tabs -->
+        <div class="dashboard-tabs">
+            <button class="tab-btn active" onclick="switchTab('uploads')" id="tab-uploads">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                My Uploads
+            </button>
+            <button class="tab-btn" onclick="switchTab('favorites')" id="tab-favorites">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                Saved Favorites
+            </button>
+            <button class="tab-btn" onclick="switchTab('history')" id="tab-history">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                Reading History
+            </button>
+            <button class="tab-btn" onclick="switchTab('settings')" id="tab-settings">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                Account Settings
+            </button>
+        </div>
+
+        <!-- TAB 1: MY UPLOADS -->
+        <div id="content-uploads" class="tab-content active">
+            <div id="uploadsContainer">
+                <p style="text-align: center; color: var(--muted);">Loading your uploads...</p>
             </div>
         </div>
 
-        <!-- Tab Content -->
-        <div class="dashboard-content">
-            
-            <!-- My Uploads -->
-            <div id="uploads-tab" class="tab-pane active">
-                <div id="uploadsGrid" class="compact-grid">
-                    <!-- Injected by JS -->
-                </div>
+        <!-- TAB 2: SAVED FAVORITES -->
+        <div id="content-favorites" class="tab-content">
+            <div id="favoritesContainer" class="visual-book-grid">
+                <p style="text-align: center; color: var(--muted); grid-column: 1/-1;">Loading your favorites...</p>
             </div>
-
-            <!-- Saved Favorites -->
-            <div id="favorites-tab" class="tab-pane">
-                <div id="favoritesGrid" class="compact-grid">
-                    <!-- Injected by JS -->
-                </div>
-            </div>
-
-            <!-- Account Settings -->
-            <div id="account-tab" class="tab-pane">
-                <div class="account-settings-grid">
-                    
-                    <!-- Profile Card -->
-                    <div class="settings-card">
-                        <div class="settings-header">
-                            <h3>Profile Information</h3>
-                            <p>Your basic account details.</p>
-                        </div>
-                        <div class="form-group">
-                            <label>Full Name</label>
-                            <input type="text" id="profileName" class="form-control" readonly>
-                        </div>
-                        <div class="form-group">
-                            <label>Email Address</label>
-                            <input type="email" id="profileEmail" class="form-control" readonly>
-                        </div>
-                        <div class="form-group">
-                            <label>Account Role</label>
-                            <input type="text" id="profileRole" class="form-control" readonly style="text-transform: capitalize;">
-                        </div>
-                    </div>
-
-                    <!-- Security / Info Card -->
-                    <div class="settings-card">
-                        <div class="settings-header">
-                            <h3>Security & Access</h3>
-                            <p>Manage how you access the archive.</p>
-                        </div>
-                        <div class="info-row">
-                            <span>Account Status</span>
-                            <span class="status-badge active">Active</span>
-                        </div>
-                        <div class="info-row">
-                            <span>Member Since</span>
-                            <span id="memberSince">2026</span>
-                        </div>
-                        <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
-                            <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 1rem;">To change your password or email, please contact the SSDL administration team.</p>
-                            <a href="mailto:support@ssdl.org" class="btn btn-outline" style="width: 100%;">Contact Support</a>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
         </div>
+
+        <!-- TAB 3: READING HISTORY -->
+        <div id="content-history" class="tab-content">
+            <div style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
+                <button onclick="clearHistory()" class="btn btn-outline" style="font-size: 0.8rem;">Clear History</button>
+            </div>
+            <div id="historyContainer" class="visual-book-grid">
+                <p style="text-align: center; color: var(--muted); grid-column: 1/-1;">Loading history...</p>
+            </div>
+        </div>
+
+        <!-- TAB 4: ACCOUNT SETTINGS -->
+        <div id="content-settings" class="tab-content">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                
+                <!-- Profile Info (Read Only) -->
+                <div style="background: var(--white); padding: 2rem; border-radius: 8px; border: 1px solid var(--border); height: fit-content;">
+                    <h3 style="color: var(--navy); margin-bottom: 1.5rem; font-family: var(--font-heading);">Account Details</h3>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="text" id="settingsEmail" class="form-control" disabled style="background: var(--ivory);">
+                    </div>
+                    <div class="form-group">
+                        <label>Account Role</label>
+                        <input type="text" id="settingsRole" class="form-control" disabled style="background: var(--ivory); text-transform: capitalize;">
+                    </div>
+                    <div class="form-group">
+                        <label>Member Since</label>
+                        <input type="text" id="settingsJoined" class="form-control" disabled style="background: var(--ivory);">
+                    </div>
+                </div>
+
+                <!-- Change Password -->
+                <div style="background: var(--white); padding: 2rem; border-radius: 8px; border: 1px solid var(--border);">
+                    <h3 style="color: var(--navy); margin-bottom: 1.5rem; font-family: var(--font-heading);">Change Password</h3>
+                    <form id="changePasswordForm">
+                        <div class="form-group">
+                            <label for="currentPassword">Current Password</label>
+                            <input type="password" id="currentPassword" class="form-control" required placeholder="Enter current password">
+                        </div>
+                        <div class="form-group">
+                            <label for="newPassword">New Password</label>
+                            <input type="password" id="newPassword" class="form-control" required placeholder="Min 6 characters">
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm New Password</label>
+                            <input type="password" id="confirmPassword" class="form-control" required placeholder="Type new password again">
+                        </div>
+                        <button type="submit" class="btn" style="width: 100%;">Update Password</button>
+                    </form>
+                    <p id="passwordMsg" style="margin-top: 1rem; text-align: center; font-size: 0.85rem; font-weight: 600; display: none;"></p>
+                </div>
+
+            </div>
+        </div>
+
     </main>
 
-    <!-- Footer -->
     <footer style="background: #0d1c23; padding: 1.5rem 0; text-align: center; border-top: 1px solid rgba(255,255,255,0.05);">
         <div class="container">
-            <p style="color: #a0aab0; font-size: 0.75rem;">&copy; 2026 South Sudan Digital Library. All rights reserved.</p>
+            <p style="color: #a0aab0; font-size: 0.75rem;">&copy; 2026 South Sudan Digital Library. Reader Portal.</p>
         </div>
     </footer>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="/assets/js/main.js"></script>
-    <script src="/assets/js/dashboard.js"></script>
+    <script>
+        const token = localStorage.getItem('ssdl_token');
+        const userStr = localStorage.getItem('ssdl_user');
+
+        if (!token || !userStr) {
+            window.location.href = '/auth/login.html';
+        }
+
+        const authHeaders = { 
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        };
+
+        // 1. Setup User Data
+        const user = JSON.parse(userStr);
+        const userName = user.name ? user.name.split(' ')[0] : (user.email ? user.email.split('@')[0] : 'User');
+        document.getElementById('welcomeMessage').textContent = `Welcome back, ${userName}.`;
+        document.getElementById('userName').textContent = userName;
+        document.getElementById('userRole').textContent = user.role;
+        document.getElementById('userAvatar').textContent = userName.substring(0, 2).toUpperCase();
+
+        document.getElementById('settingsEmail').value = user.email;
+        document.getElementById('settingsRole').value = user.role;
+
+        // Fetch joined date
+        async function fetchProfile() {
+            try {
+                const res = await fetch('/api/auth/me', { headers: authHeaders });
+                const data = await res.json();
+                document.getElementById('settingsJoined').value = new Date(data.created_at).toLocaleDateString();
+            } catch (err) { console.error(err); }
+        }
+        fetchProfile();
+
+        // 2. Tab Switching Logic
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(`content-${tabName}`).classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+
+            if (tabName === 'uploads') fetchMyUploads();
+            if (tabName === 'favorites') fetchMyFavorites();
+            if (tabName === 'history') fetchHistory();
+        }
+
+        // 3. Fetch My Uploads
+        async function fetchMyUploads() {
+            const container = document.getElementById('uploadsContainer');
+            try {
+                const res = await fetch('/api/publications/my-submissions', { headers: authHeaders });
+                const data = await res.json();
+
+                if (data.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state-card">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                            <h3 style="color: var(--navy); margin-bottom: 0.5rem;">No publications yet</h3>
+                            <p style="color: var(--muted); margin-bottom: 1.5rem;">You haven't uploaded any research or literature to the archive.</p>
+                            <a href="/contributor/upload.html" class="btn">Upload Your First Book</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = `
+                    <div class="premium-table-container" style="background: white; border-radius: 8px; border: 1px solid var(--border); overflow-x: auto;">
+                        <table class="premium-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                            <thead>
+                                <tr style="background: var(--ivory); border-bottom: 2px solid var(--border);">
+                                    <th style="padding: 1rem 1.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--navy);">Title</th>
+                                    <th style="padding: 1rem 1.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--navy);">Category</th>
+                                    <th style="padding: 1rem 1.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--navy);">Date</th>
+                                    <th style="padding: 1rem 1.5rem; font-size: 0.75rem; text-transform: uppercase; color: var(--navy);">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.map(book => {
+                                    let badgeStyle = '';
+                                    if (book.status === 'approved') badgeStyle = 'background: rgba(49, 91, 72, 0.1); color: var(--green); border: 1px solid rgba(49, 91, 72, 0.2);';
+                                    if (book.status === 'pending') badgeStyle = 'background: rgba(240, 173, 78, 0.1); color: #d39e00; border: 1px solid rgba(240, 173, 78, 0.3);';
+                                    if (book.status === 'rejected') badgeStyle = 'background: rgba(220, 53, 69, 0.1); color: #dc3545; border: 1px solid rgba(220, 53, 69, 0.2);';
+
+                                    return `
+                                        <tr style="border-bottom: 1px solid var(--border);">
+                                            <td style="padding: 1rem 1.5rem; font-weight: 600; color: var(--navy);">${book.title}</td>
+                                            <td style="padding: 1rem 1.5rem; color: var(--muted);">${book.category_name || 'General'}</td>
+                                            <td style="padding: 1rem 1.5rem; color: var(--muted);">${new Date(book.created_at).toLocaleDateString()}</td>
+                                            <td style="padding: 1rem 1.5rem;">
+                                                <span style="padding: 0.2rem 0.6rem; border-radius: 50px; font-size: 0.7rem; font-weight: 700; text-transform: capitalize; ${badgeStyle}">
+                                                    ${book.status}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = '<p style="text-align: center; color: red;">Error loading uploads.</p>';
+            }
+        }
+
+        // 4. Fetch My Favorites
+        async function fetchMyFavorites() {
+            const container = document.getElementById('favoritesContainer');
+            try {
+                const res = await fetch('/api/favorites', { headers: authHeaders });
+                const data = await res.json();
+
+                if (data.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state-card" style="grid-column: 1/-1;">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                            <h3 style="color: var(--navy); margin-bottom: 0.5rem;">No favorites saved</h3>
+                            <p style="color: var(--muted); margin-bottom: 1.5rem;">You haven't saved any books yet. Explore the library to build your collection.</p>
+                            <a href="/library.html" class="btn">Explore Library</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = data.map(book => `
+                    <div class="visual-book-card">
+                        <div class="book-cover" style="height: 140px;">
+                            <span class="category-tag">${book.category_name || 'Saved'}</span>
+                            <span style="font-size: 3rem; color: rgba(255,255,255,0.2); font-family: var(--font-heading);">${book.title.charAt(0).toUpperCase()}</span>
+                        </div>
+                        <div class="book-details">
+                            <h3>${book.title}</h3>
+                            <p style="font-size: 0.8rem;">${book.description ? book.description.substring(0, 80) + '...' : 'No description.'}</p>
+                            <div class="book-actions">
+                                <a href="/reader/read.html?id=${book.id}" class="btn">Read</a>
+                                <button onclick="removeFavorite(${book.id})" class="btn btn-danger">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = '<p style="text-align: center; color: red; grid-column: 1/-1;">Error loading favorites.</p>';
+            }
+        }
+
+        async function removeFavorite(id) {
+            if (!confirm("Remove from favorites?")) return;
+            try {
+                await fetch(`/api/favorites/${id}`, { method: 'DELETE', headers: authHeaders });
+                fetchMyFavorites();
+            } catch (err) { console.error(err); }
+        }
+
+        // 5. Fetch Reading History
+        async function fetchHistory() {
+            const container = document.getElementById('historyContainer');
+            try {
+                const res = await fetch('/api/history', { headers: authHeaders });
+                const data = await res.json();
+
+                if (data.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state-card" style="grid-column: 1/-1;">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                            <h3 style="color: var(--navy); margin-bottom: 0.5rem;">No reading history</h3>
+                            <p style="color: var(--muted); margin-bottom: 1.5rem;">Books you read will appear here so you can easily find them again.</p>
+                            <a href="/library.html" class="btn">Explore Library</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = data.map(book => `
+                    <div class="visual-book-card">
+                        <div class="book-cover" style="height: 140px;">
+                            <span class="category-tag">${book.category_name || 'General'}</span>
+                            <span style="font-size: 3rem; color: rgba(255,255,255,0.2); font-family: var(--font-heading);">${book.title.charAt(0).toUpperCase()}</span>
+                        </div>
+                        <div class="book-details">
+                            <h3>${book.title}</h3>
+                            <p style="font-size: 0.8rem;">Last read: ${new Date(book.last_read_at).toLocaleDateString()}</p>
+                            <div class="book-actions">
+                                <a href="/reader/read.html?id=${book.id}" class="btn">Continue Reading</a>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = '<p style="text-align: center; color: red; grid-column: 1/-1;">Error loading history.</p>';
+            }
+        }
+
+        async function clearHistory() {
+            if (!confirm("Are you sure you want to clear your reading history?")) return;
+            try {
+                await fetch('/api/history', { method: 'DELETE', headers: authHeaders });
+                fetchHistory();
+            } catch (err) { console.error(err); }
+        }
+
+        // 6. Change Password Form
+        document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('passwordMsg');
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            msg.style.display = 'block';
+            msg.style.color = 'var(--navy)';
+            msg.textContent = 'Updating...';
+
+            if (newPassword !== confirmPassword) {
+                msg.style.color = '#dc3545';
+                msg.textContent = 'New passwords do not match.';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/password', {
+                    method: 'PUT',
+                    headers: authHeaders,
+                    body: JSON.stringify({ currentPassword, newPassword })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    msg.style.color = 'var(--green)';
+                    msg.textContent = 'Password updated successfully!';
+                    document.getElementById('changePasswordForm').reset();
+                } else {
+                    msg.style.color = '#dc3545';
+                    msg.textContent = data.message;
+                }
+            } catch (err) {
+                console.error(err);
+                msg.style.color = '#dc3545';
+                msg.textContent = 'Server error.';
+            }
+        });
+
+        // Initial Load
+        fetchMyUploads();
+    </script>
 </body>
 </html>

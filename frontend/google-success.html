@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Logging in...</title>
+</head>
+<body>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+        const userStr = urlParams.get('user');
+
+        if (token && userStr) {
+            localStorage.setItem('ssdl_token', token);
+            localStorage.setItem('ssdl_user', decodeURIComponent(userStr));
+            window.location.href = '/index.html';
+        } else {
+            alert("Google login failed. Please try again.");
+            window.location.href = '/auth/login.html';
+        }
+    </script>
+</body>
+</html>

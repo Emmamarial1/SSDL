@@ -28,4 +28,12 @@ router.get('/categories', adminController.getAllCategoriesAdmin);
 router.post('/categories', adminController.createCategory);
 router.delete('/categories/:id', adminController.deleteCategory);
 
+// --- Analytics ---
+router.get('/analytics', adminController.getAnalytics);
+
+// --- Contact Messages (NEW) ---
+router.get('/messages', adminController.getMessages);
+router.put('/messages/:id/read', adminController.markMessageRead);
+router.delete('/messages/:id', adminController.deleteMessage);
+
 module.exports = router;
